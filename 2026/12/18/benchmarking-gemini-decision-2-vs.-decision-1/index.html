@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="generator" content="Hugo 0.157.0">
+
+  
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+
+  
+  <meta name="theme-color" content="#050505">
+
+  
+  <meta name="google-site-verification" content="googleccbde819fe280caa.html" />
+
+  
+  
+
+  <meta name="keywords" content="Gemini, Google Apps Script, python, AI, Benchmark">
+
+  <meta name="description" content="Gists
+Speed, confidence calibration, and a surprise latency crossover from 1 to 1,000 criteria
+
+
+Figure 1: Cover overview of the Gemini Decisions API benchmark comparing gemini-decision-1 and gemini-decision-2 across Python (requests) and Google Apps Script (UrlFetchApp) for Pattern A triage and Pattern B auditing.
+Abstract
+We benchmarked Gemini Decision 2 (gemini-decision-2) against Gemini Decision 1 (gemini-decision-1) across Python (requests) and Google Apps Script (UrlFetchApp) using identical fictional sample datasets (312 paired runs, 2,376 HTTP 200 OK requests, 0 retries, 0 output tokens, $0.345 per runtime). On Pattern A (5–50 separate inputs) and Pattern B at N = 1 criterion, gemini-decision-2 is 1.24x–1.67x faster than gemini-decision-1, whereas gemini-decision-1 leads at 50–1,000 criteria. Across both patterns, gemini-decision-2 auto-handles more binary checks (cutting &lt; 0.85 escalations from 54.4% to 33.9%), shifts score confidence, agrees 98.0% vs. 63.2%, and shows 0 batch-packing flips.">
+
+  
+  <link rel="canonical" href="https://tanaikech.github.io/2026/12/18/benchmarking-gemini-decision-2-vs.-decision-1/">
+
+  
+  <title>Benchmarking Gemini Decision 2 vs. Decision 1 | tanaike - Google Apps Script, Gemini API, and Developer Tips</title>
+
+  
+  <meta property="og:title" content="Benchmarking Gemini Decision 2 vs. Decision 1">
+  <meta property="og:description" content="Gists
+Speed, confidence calibration, and a surprise latency crossover from 1 to 1,000 criteria
+
+
+Figure 1: Cover overview of the Gemini Decisions API benchmark comparing gemini-decision-1 and gemini-decision-2 across Python (requests) and Google Apps Script (UrlFetchApp) for Pattern A triage and Pattern B auditing.
+Abstract
+We benchmarked Gemini Decision 2 (gemini-decision-2) against Gemini Decision 1 (gemini-decision-1) across Python (requests) and Google Apps Script (UrlFetchApp) using identical fictional sample datasets (312 paired runs, 2,376 HTTP 200 OK requests, 0 retries, 0 output tokens, $0.345 per runtime). On Pattern A (5–50 separate inputs) and Pattern B at N = 1 criterion, gemini-decision-2 is 1.24x–1.67x faster than gemini-decision-1, whereas gemini-decision-1 leads at 50–1,000 criteria. Across both patterns, gemini-decision-2 auto-handles more binary checks (cutting &lt; 0.85 escalations from 54.4% to 33.9%), shifts score confidence, agrees 98.0% vs. 63.2%, and shows 0 batch-packing flips.">
+  <meta property="og:url" content="https://tanaikech.github.io/2026/12/18/benchmarking-gemini-decision-2-vs.-decision-1/">
+  <meta property="og:site_name" content="tanaike - Google Apps Script, Gemini API, and Developer Tips">
+  <meta property="og:type" content="article"><meta property="og:image" content="https://tanaikech.github.io/img/og-main.png">
+
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@tanaikech">
+  <meta name="twitter:title" content="Benchmarking Gemini Decision 2 vs. Decision 1">
+  <meta name="twitter:description" content="Gists
+Speed, confidence calibration, and a surprise latency crossover from 1 to 1,000 criteria
+
+
+Figure 1: Cover overview of the Gemini Decisions API benchmark comparing gemini-decision-1 and gemini-decision-2 across Python (requests) and Google Apps Script (UrlFetchApp) for Pattern A triage and Pattern B auditing.
+Abstract
+We benchmarked Gemini Decision 2 (gemini-decision-2) against Gemini Decision 1 (gemini-decision-1) across Python (requests) and Google Apps Script (UrlFetchApp) using identical fictional sample datasets (312 paired runs, 2,376 HTTP 200 OK requests, 0 retries, 0 output tokens, $0.345 per runtime). On Pattern A (5–50 separate inputs) and Pattern B at N = 1 criterion, gemini-decision-2 is 1.24x–1.67x faster than gemini-decision-1, whereas gemini-decision-1 leads at 50–1,000 criteria. Across both patterns, gemini-decision-2 auto-handles more binary checks (cutting &lt; 0.85 escalations from 54.4% to 33.9%), shifts score confidence, agrees 98.0% vs. 63.2%, and shows 0 batch-packing flips.">
+  <meta name="twitter:image" content="https://tanaikech.github.io/img/og-main.png">
+
+  
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [{
+        "@type": "BlogPosting",
+        "headline": "\"Benchmarking Gemini Decision 2 vs. Decision 1\"",
+        "description": "\"\\u003cp\\u003e\\u003ca href=\\\"https://gist.github.com/tanaikech/4016e8c3e5bb1ec72b7d6fb58a77a609\\\"\\u003eGists\\u003c/a\\u003e\\u003c/p\\u003e\\n\\u003ch3 id=\\\"speed-confidence-calibration-and-a-surprise-latency-crossover-from-1-to-1000-criteria\\\"\\u003eSpeed, confidence calibration, and a surprise latency crossover from 1 to 1,000 criteria\\u003c/h3\\u003e\\n\\u003cp\\u003e\\u003cimg src=\\\"https://tanaikech.github.io/image-storage/20261218a/fig0_hero_en.jpg\\\"\\n     alt=\\\"Gemini Decisions API v1 vs v2 Benchmark Overview\\\"\\n     \\n     loading=\\\"lazy\\\"\\n     decoding=\\\"async\\\"\\u003e\\n\\u003c/p\\u003e\\n\\u003cp\\u003e\\u003cem\\u003eFigure 1: Cover overview of the Gemini Decisions API benchmark comparing \\u003ccode\\u003egemini-decision-1\\u003c/code\\u003e and \\u003ccode\\u003egemini-decision-2\\u003c/code\\u003e across Python (\\u003ccode\\u003erequests\\u003c/code\\u003e) and Google Apps Script (\\u003ccode\\u003eUrlFetchApp\\u003c/code\\u003e) for Pattern A triage and Pattern B auditing.\\u003c/em\\u003e\\u003c/p\\u003e\\n\\u003ch2 id=\\\"abstract\\\"\\u003eAbstract\\u003c/h2\\u003e\\n\\u003cp\\u003eWe benchmarked \\u003cstrong\\u003eGemini Decision 2 (\\u003ccode\\u003egemini-decision-2\\u003c/code\\u003e)\\u003c/strong\\u003e against \\u003cstrong\\u003eGemini Decision 1 (\\u003ccode\\u003egemini-decision-1\\u003c/code\\u003e)\\u003c/strong\\u003e across \\u003cstrong\\u003ePython (\\u003ccode\\u003erequests\\u003c/code\\u003e)\\u003c/strong\\u003e and \\u003cstrong\\u003eGoogle Apps Script (\\u003ccode\\u003eUrlFetchApp\\u003c/code\\u003e)\\u003c/strong\\u003e using identical fictional sample datasets (\\u003cstrong\\u003e312 paired runs\\u003c/strong\\u003e, \\u003cstrong\\u003e2,376 HTTP \\u003ccode\\u003e200 OK\\u003c/code\\u003e requests\\u003c/strong\\u003e, \\u003ccode\\u003e0\\u003c/code\\u003e retries, \\u003ccode\\u003e0\\u003c/code\\u003e output tokens, \\u003ccode\\u003e$0.345\\u003c/code\\u003e per runtime). On \\u003cstrong\\u003ePattern A\\u003c/strong\\u003e (\\u003ccode\\u003e5–50\\u003c/code\\u003e separate inputs) and \\u003cstrong\\u003ePattern B\\u003c/strong\\u003e at \\u003ccode\\u003eN = 1\\u003c/code\\u003e criterion, \\u003ccode\\u003egemini-decision-2\\u003c/code\\u003e is \\u003cstrong\\u003e\\u003ccode\\u003e1.24x\\u003c/code\\u003e–\\u003ccode\\u003e1.67x\\u003c/code\\u003e faster than \\u003ccode\\u003egemini-decision-1\\u003c/code\\u003e\\u003c/strong\\u003e, whereas \\u003ccode\\u003egemini-decision-1\\u003c/code\\u003e leads at \\u003ccode\\u003e50–1,000\\u003c/code\\u003e criteria. Across both patterns, \\u003ccode\\u003egemini-decision-2\\u003c/code\\u003e auto-handles more binary checks (cutting \\u003ccode\\u003e\\u0026lt; 0.85\\u003c/code\\u003e escalations from \\u003ccode\\u003e54.4%\\u003c/code\\u003e to \\u003ccode\\u003e33.9%\\u003c/code\\u003e), shifts \\u003ccode\\u003escore\\u003c/code\\u003e confidence, agrees \\u003ccode\\u003e98.0%\\u003c/code\\u003e vs. \\u003ccode\\u003e63.2%\\u003c/code\\u003e, and shows \\u003ccode\\u003e0\\u003c/code\\u003e batch-packing flips.\\u003c/p\\u003e\"",
+        "url": "\"https://tanaikech.github.io/2026/12/18/benchmarking-gemini-decision-2-vs.-decision-1/\"",
+        "datePublished": "\"2026-12-18T16:38:03+09:00\"",
+        "dateModified": "\"2026-12-18T16:38:03+09:00\"",
+        "wordCount":  2255 ,
+        "author": {
+          "@id": "https:\/\/tanaikech.github.io\/#person"
+        },
+        "publisher": {
+          "@id": "https:\/\/tanaikech.github.io\/#person"
+        },
+        "image": {
+          "@type": "ImageObject",
+          "url": "\"https://tanaikech.github.io/img/og-main.png\"",
+          "width": 1200,
+          "height": 630
+        },
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "\"https://tanaikech.github.io/2026/12/18/benchmarking-gemini-decision-2-vs.-decision-1/\""
+        }
+      },{
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "\"https://tanaikech.github.io/\""
+          },{
+            "@type": "ListItem",
+            "position": 2,
+            "name": "\"Benchmarking Gemini Decision 2 vs. Decision 1\"",
+            "item": "\"https://tanaikech.github.io/2026/12/18/benchmarking-gemini-decision-2-vs.-decision-1/\""
+          }]
+      },      {
+        "@type": "Person",
+        "@id": "https:\/\/tanaikech.github.io\/#person",
+        "name": "Kanshi Tanaike",
+        "alternateName": "tanaike",
+        "url": "\"https://tanaikech.github.io/\"",
+        "image": "\"https://tanaikech.github.io/img/og-main.png\"",
+        "jobTitle": "Google Developer Expert",
+        "honorificPrefix": "Ph.D.",
+        "description": "Japanese scientist, Physicist and Google Developer Expert for Google Workspace.",
+        "award": "First place in the Outstanding GDE Award 2025",
+        "sameAs": [
+          "https://twitter.com/tanaikech",
+          "https://github.com/tanaikech",
+          "https://stackoverflow.com/users/7108653/tanaike",
+          "https://developers.google.com/community/experts/directory?text=tanaike",
+          "https://zenn.dev/tanaike",
+          "https://medium.com/@tanaike",
+          "https://orcid.org/0009-0004-2510-1163"
+        ]
+      }
+    ]
+  }
+  </script>
+
+  
+  <link rel="stylesheet" href="https://tanaikech.github.io/css/eclipse.css">
+  
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  
+  <link rel="shortcut icon" href="https://tanaikech.github.io/img/favicon.ico" type="image/x-icon" />
+  
+  
+  
+
+  
+  
+  
+</head>
+
+
+<body>
+  <div id="progress-bar"></div>
+  
+  <header class="site-header">
+    <div class="header-container">
+      
+      <div class="header-top">
+        <div class="site-title">
+          <a href="https://tanaikech.github.io/">TANAIKE</a>
+          
+            <div class="site-subtitle">The Thinker</div>
+          
+        </div>
+
+        
+        <button id="menu-toggle" class="menu-toggle" aria-label="Toggle menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+
+      
+      <div id="mobile-menu" class="mobile-menu-content">
+        <div class="nav-row">
+          <div class="nav-links">
+            
+              <a href="https://tanaikech.github.io/about/" title="">
+                <i class='fa fa-user fa-fw'></i> About
+              </a>
+            
+              <a href="https://tanaikech.github.io/post/" title="">
+                <i class='fa fa-list fa-fw'></i> Articles
+              </a>
+            
+              <a href="https://tanaikech.github.io/topics/" title="">
+                <i class='fa fa-folder fa-fw'></i> Topics
+              </a>
+            
+              <a href="https://tanaikech.github.io/tags/" title="">
+                <i class='fa fa-tags fa-fw'></i> Tags
+              </a>
+            
+              <a href="https://tanaikech.github.io/contact/" title="">
+                <i class='fa fa-phone fa-fw'></i> Contact
+              </a>
+            
+              <a href="https://tanaikech.github.io/link/" title="">
+                <i class='fa fa-thumbs-up fa-fw'></i> Links
+              </a>
+            
+              <a href="https://tanaikech.github.io/webapps/" title="">
+                <i class='fas fa-toolbox'></i> Web Applications
+              </a>
+            
+              <a href="https://tanaikech.github.io/donate/" title="">
+                <i class='fas fa-donate'></i> Donate
+              </a>
+            
+              <a href="https://tanaikech.github.io/" title="">
+                <i class='fa fa-home fa-fw'></i> Home
+              </a>
+            
+          </div>
+        </div>
+
+        <div class="social-links-row"><a href="https://twitter.com/tanaikech" target="_blank" rel="me">
+                <i class="fab fa-x-twitter"></i> X
+              </a><a href="https://medium.com/@tanaike" target="_blank" rel="me">
+                <i class="fab fa-medium"></i> Medium
+              </a><a href="https://www.youtube.com/@tanaike" target="_blank" rel="me">
+                <i class="fab fa-youtube"></i> YouTube
+              </a><a href="https://linkedin.com/in/tanaike" target="_blank" rel="me">
+                <i class="fab fa-linkedin"></i> LinkedIn
+              </a><a href="https://github.com/tanaikech" target="_blank" rel="me">
+                <i class="fab fa-github"></i> GitHub
+              </a><a href="https://gist.github.com/tanaikech" target="_blank" rel="me">
+                <i class="fas fa-code"></i> Gists
+              </a><a href="https://stackoverflow.com/users/7108653" target="_blank" rel="me">
+                <i class="fab fa-stack-overflow"></i> Stack Overflow
+              </a><a href="https://dev.to/tanaike" target="_blank" rel="me">
+                <i class="fab fa-dev"></i> DEV
+              </a><a href="https://zenn.dev/tanaike" target="_blank" rel="me">
+                <i class="fas fa-edit"></i> Zenn
+              </a><a href="https://devpost.com/tanaike" target="_blank" rel="me">
+                <i class="fas fa-terminal"></i> Devpost
+              </a><a href="https://orcid.org/0009-0004-2510-1163" target="_blank" rel="me">
+                <i class="fab fa-orcid"></i> ORCID
+              </a></div>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="main">
+
+
+<div class="header">
+  <h1>Benchmarking Gemini Decision 2 vs. Decision 1</h1>
+  <h2></h2>
+</div>
+<div class="content">
+
+  <div class="post-meta">
+
+  <div>
+    <i class="fa fa-calendar fa-fw"></i>
+    <time>18 Dec 2026, 16:38</time>
+  </div>
+
+  
+
+  
+  
+  
+  <div>
+    <i class="fa fa-folder fa-fw"></i>
+    
+      <a class="post-taxonomy-topic" href="https://tanaikech.github.io/topics/report">report</a>&nbsp;&#47;
+    
+      <a class="post-taxonomy-topic" href="https://tanaikech.github.io/topics/benchmark">Benchmark</a>&nbsp;&#47;
+    
+      <a class="post-taxonomy-topic" href="https://tanaikech.github.io/topics/gastips">GasTips</a>&nbsp;&#47;
+    
+      <a class="post-taxonomy-topic" href="https://tanaikech.github.io/topics/pythontips">PythonTips</a>
+    
+  </div>
+  
+  
+
+  
+  
+  
+  <div>
+    <i class="fa fa-tags fa-fw"></i>
+    
+      <a class="post-taxonomy-tag" href="https://tanaikech.github.io/tags/gemini">Gemini</a>&nbsp;&#47;
+    
+      <a class="post-taxonomy-tag" href="https://tanaikech.github.io/tags/google-apps-script">Google Apps Script</a>&nbsp;&#47;
+    
+      <a class="post-taxonomy-tag" href="https://tanaikech.github.io/tags/python">python</a>&nbsp;&#47;
+    
+      <a class="post-taxonomy-tag" href="https://tanaikech.github.io/tags/ai">AI</a>&nbsp;&#47;
+    
+      <a class="post-taxonomy-tag" href="https://tanaikech.github.io/tags/benchmark">Benchmark</a>
+    
+  </div>
+  
+  
+
+</div>
+
+  <p><a href="https://gist.github.com/tanaikech/4016e8c3e5bb1ec72b7d6fb58a77a609">Gists</a></p>
+<h3 id="speed-confidence-calibration-and-a-surprise-latency-crossover-from-1-to-1000-criteria">Speed, confidence calibration, and a surprise latency crossover from 1 to 1,000 criteria</h3>
+<p><img src="https://tanaikech.github.io/image-storage/20261218a/fig0_hero_en.jpg"
+     alt="Gemini Decisions API v1 vs v2 Benchmark Overview"
+     
+     loading="lazy"
+     decoding="async">
+</p>
+<p><em>Figure 1: Cover overview of the Gemini Decisions API benchmark comparing <code>gemini-decision-1</code> and <code>gemini-decision-2</code> across Python (<code>requests</code>) and Google Apps Script (<code>UrlFetchApp</code>) for Pattern A triage and Pattern B auditing.</em></p>
+<h2 id="abstract">Abstract</h2>
+<p>We benchmarked <strong>Gemini Decision 2 (<code>gemini-decision-2</code>)</strong> against <strong>Gemini Decision 1 (<code>gemini-decision-1</code>)</strong> across <strong>Python (<code>requests</code>)</strong> and <strong>Google Apps Script (<code>UrlFetchApp</code>)</strong> using identical fictional sample datasets (<strong>312 paired runs</strong>, <strong>2,376 HTTP <code>200 OK</code> requests</strong>, <code>0</code> retries, <code>0</code> output tokens, <code>$0.345</code> per runtime). On <strong>Pattern A</strong> (<code>5–50</code> separate inputs) and <strong>Pattern B</strong> at <code>N = 1</code> criterion, <code>gemini-decision-2</code> is <strong><code>1.24x</code>–<code>1.67x</code> faster than <code>gemini-decision-1</code></strong>, whereas <code>gemini-decision-1</code> leads at <code>50–1,000</code> criteria. Across both patterns, <code>gemini-decision-2</code> auto-handles more binary checks (cutting <code>&lt; 0.85</code> escalations from <code>54.4%</code> to <code>33.9%</code>), shifts <code>score</code> confidence, agrees <code>98.0%</code> vs. <code>63.2%</code>, and shows <code>0</code> batch-packing flips.</p>
+<h2 id="introduction">Introduction</h2>
+<p>In two earlier articles—Zero-Output-Token AI in Google Apps Script with Gemini Decisions API <a href="https://medium.com/google-cloud/zero-output-token-ai-in-google-apps-script-with-gemini-decisions-api-839c5a384fe1">Ref</a> and Auditing Documents &amp; Images with Gemini Decisions API <a href="https://medium.com/google-cloud/auditing-documents-images-with-gemini-decisions-api-bbe3b8befeef">Ref</a>—we showed how <code>gemini-decision-1</code> replaces token-by-token JSON generation with a single prefill pass that returns calibrated probabilities and <code>0</code> output tokens. Single-pass prefill evaluation enabled multi-axis classification in Google Apps Script (GAS) under its 6-minute (<code>360,000 ms</code>) runtime limit <a href="https://developers.google.com/apps-script/guides/services/quotas">Ref</a> and single-request auditing of up to <code>1,000</code> criteria in Python <a href="https://github.com/tanaikech/gemini-decisions-api-python">Ref</a>.</p>
+<p>With <strong>Gemini Decision 2 (<code>gemini-decision-2</code>)</strong> available on the Gemini Developer API (<code>v1beta/decisions</code>) and in Preview on Vertex AI as of December 2026 <a href="https://docs.cloud.google.com/gemini/platform/models/gemini/decision.md.txt">Ref</a>, <strong>Figure 1</strong> frames our core engineering questions across Python (<code>requests</code>) and GAS (<code>UrlFetchApp</code>): how do <code>gemini-decision-1</code> and <code>gemini-decision-2</code> compare in latency from <code>1</code> to <code>1,000</code> criteria, and how do <code>v2</code>&rsquo;s calibration changes affect deterministic thresholds in application code?</p>
+<ul>
+<li><strong>Shared specifications</strong>: Both models share <code>$0.10 / 1M</code> input token pricing (<code>$0.00</code> output) <a href="https://ai.google.dev/gemini-api/docs/pricing">Ref</a>, three question types (<code>noul</code>, <code>choice</code>, <code>score</code>), and a <code>262,144</code>-token input limit <a href="https://docs.cloud.google.com/gemini/platform/models/capabilities/decisions.md.txt">Ref</a>.</li>
+<li><strong>Platform demarcation</strong>: All benchmarks in this study ran on the <strong>Gemini Developer API (<code>v1beta/decisions</code>)</strong>, which supports both <code>gemini-decision-1</code> and <code>gemini-decision-2</code>; <strong>Vertex AI</strong> (Preview as of December 2026, <code>global</code>, <code>us</code>, <code>eu</code>) supports <code>gemini-decision-2</code> only <a href="https://docs.cloud.google.com/gemini/platform/models/gemini/decision.md.txt">Ref</a>.</li>
+<li><strong>Model changes in <code>v2</code></strong>: <code>gemini-decision-2</code> opens <code>noul</code> probabilities from <code>[0.01, 0.99]</code> to <code>[0, 1]</code> <a href="https://ai.google.dev/gemini-api/docs/decisions.md.txt">Ref</a>, replaces <code>max(probabilities.values())</code> with spread-aware clustering <code>confidence</code> for <code>score</code> questions <a href="https://ai.google.dev/gemini-api/docs/decisions.md.txt">Ref</a>, and notes potential sensitivity to batch composition <a href="https://ai.google.dev/gemini-api/docs/decisions.md.txt">Ref</a>.</li>
+</ul>
+<h2 id="1-benchmark-architecture-and-processing-flow">1. Benchmark Architecture and Processing Flow</h2>
+<p><img src="https://tanaikech.github.io/image-storage/20261218a/fig1_architecture_en.jpg"
+     alt="Python and GAS Benchmark Architecture"
+     
+     loading="lazy"
+     decoding="async">
+</p>
+<p><em>Figure 2: Side-by-side execution architecture showing Python (<code>requests</code>) and Google Apps Script (<code>UrlFetchApp</code>) sending identical HTTP POST payloads to <code>generativelanguage.googleapis.com/v1beta/decisions</code>, with two-layer latency measurement (<code>apiLatencyMs</code> and <code>scriptExecutionMs</code>).</em></p>
+<p>As shown in <strong>Figure 2</strong>, both runtimes send identical JSON payloads to <code>POST https://generativelanguage.googleapis.com/v1beta/decisions</code> using <code>x-goog-api-key</code> authentication <a href="https://ai.google.dev/gemini-api/docs/decisions">Ref</a> and <code>google-genai</code>-compatible schemas <a href="https://docs.cloud.google.com/gemini/platform/models/capabilities/decisions/developer-guide.md.txt">Ref</a>. Python invokes <code>requests.post</code> directly, while GAS invokes <code>UrlFetchApp.fetch</code> <a href="https://developers.google.com/apps-script/reference/url-fetch/url-fetch-app">Ref</a> with the API key stored in <code>PropertiesService</code> <a href="https://developers.google.com/apps-script/reference/properties/properties-service">Ref</a>.</p>
+<h3 id="why-benchmark-both-python-and-google-apps-script">Why Benchmark Both Python and Google Apps Script</h3>
+<ul>
+<li><strong>Python (<code>requests</code>)</strong>: Python is a standard baseline for backend APIs, ML pipelines, and automated document-auditing CLIs, isolating raw HTTP latency without SDK wrapper overhead.</li>
+<li><strong>Google Apps Script (<code>UrlFetchApp</code>)</strong>: GAS runs directly inside Google Workspace (Sheets, Docs, Gmail, Drive) with zero external servers, but operates under strict platform quotas—<strong>6 minutes per script runtime</strong> <a href="https://developers.google.com/apps-script/guides/services/quotas">Ref</a> and <strong>30 seconds for Google Sheets custom functions</strong> <a href="https://developers.google.com/apps-script/guides/sheets/functions">Ref</a> and <strong>simple triggers</strong> <a href="https://developers.google.com/apps-script/guides/triggers">Ref</a>. Separately from those platform limits, our benchmark script sets a <code>270,000 ms</code> soft deadline and <code>250 ms</code> inter-request pacing to avoid rate bursts.</li>
+</ul>
+<h3 id="paired-execution-and-timing-layers">Paired Execution and Timing Layers</h3>
+<p>Every scale point runs in <strong>paired A/B interleaved order</strong>: <code>1</code> warmup run followed by <code>5</code> measured repeats alternating <code>gemini-decision-1</code> and <code>gemini-decision-2</code>.</p>
+<ul>
+<li><strong><code>apiLatencyMs</code></strong>: Per-HTTP-request round-trip time measured around <code>requests.post</code> (Python) and <code>UrlFetchApp.fetch</code> (GAS).</li>
+<li><strong><code>scriptExecutionMs</code> (primary metric)</strong>: Total execution time inside the Python function and the GAS V8 function, including GAS&rsquo;s <code>250 ms</code> inter-request pacing in multi-request loops.</li>
+</ul>
+<h2 id="2-benchmark-workloads-pattern-a-pattern-b-scale-and-batch-packing">2. Benchmark Workloads: Pattern A, Pattern B Scale, and Batch Packing</h2>
+<p><img src="https://tanaikech.github.io/image-storage/20261218a/fig2_patterns_ab_en.jpg"
+     alt="Pattern A, Pattern B Scale, and Batch Packing Workloads"
+     
+     loading="lazy"
+     decoding="async">
+</p>
+<p><em>Figure 3: The three identical benchmark workloads using constructed fictional sample inputs—Pattern A (many support inputs x 5 questions), Pattern B Scale (1 shared document x 1 to 1,000 criteria in 1 HTTP call), and Pattern B Packing (5 anchor criteria inside batches of 5, 50, and 500).</em></p>
+<p><strong>Figure 3</strong> defines three workloads using <strong>constructed fictional sample texts</strong> (not real customer or legal documents; production deployments in regulated domains require human expert review):</p>
+<ul>
+<li><strong>Pattern A (Many inputs x 5 questions — ticket triage)</strong>: Evaluates <code>N = 5, 10, 25, 50</code> fictional customer support messages. Each message is sent as one HTTP request with <code>5</code> questions (<code>3</code> binary <code>noul</code>, <code>1</code> <code>choice</code>, <code>1</code> <code>score</code>), mirroring Workspace inbox labeling <a href="https://github.com/tanaikech/gemini-decisions-api-gas">Ref</a>.</li>
+<li><strong>Pattern B Scale (1 shared document x up to 1,000 criteria — single-call audit)</strong>: Following the Zero-Output Multimodal Auditing (ZOMA) pattern <a href="https://medium.com/google-cloud/auditing-documents-images-with-gemini-decisions-api-bbe3b8befeef">Ref</a>, one fictional enterprise SaaS security/MSA document is sent once as <code>input</code> alongside <code>N = 1, 10, 50, 100, 500, 1,000</code> unique criteria (<code>334</code> <code>noul</code>, <code>333</code> <code>choice</code>, <code>333</code> <code>score</code> at <code>N = 1,000</code>) in one HTTP request.</li>
+<li><strong>Pattern B Packing (Batch composition stability)</strong>: Evaluates <code>5</code> fixed anchor criteria (<code>q0001</code>–<code>q0005</code>) inside batch sizes <code>B = 5</code>, <code>B = 50</code> (<code>+45</code> co-batched criteria), and <code>B = 500</code> (<code>+495</code> co-batched criteria) on the same document.</li>
+</ul>
+<h2 id="3-latency-results-and-the-pattern-b-crossover">3. Latency Results and the Pattern B Crossover</h2>
+<p><img src="https://tanaikech.github.io/image-storage/20261218a/fig4_benchmark_results_en.jpg"
+     alt="Python and GAS Line Charts Showing Pattern A Speedup and Pattern B Crossover"
+     
+     loading="lazy"
+     decoding="async">
+</p>
+<p><em>Figure 4: Unified line charts of measured non-warmup (<code>n = 5</code>) median <code>scriptExecutionMs</code> across Python and GAS for Pattern A (<code>N = 5, 10, 25, 50</code> inputs) and Pattern B (<code>N = 1, 10, 50, 100, 500, 1,000</code> criteria), highlighting the <code>N = 50</code> crossover.</em></p>
+<p>Across all <code>2,376</code> requests (<code>1,188</code> Python + <code>1,188</code> GAS), every call returned <code>HTTP 200 OK</code> with <code>0</code> retries and <code>0</code> output tokens, at <code>3,448,080</code> input tokens per runtime (<code>$0.345</code> per runtime, <code>$0.690</code> combined). <strong>Figure 4</strong> shows two distinct scaling regimes:</p>
+<ul>
+<li><strong>Pattern A (<code>N = 5, 10, 25, 50</code> inputs)</strong>: <code>gemini-decision-2</code> is <strong><code>1.24x</code> to <code>1.59x</code> faster than <code>gemini-decision-1</code></strong> in <code>scriptExecutionMs</code>. At <code>N = 5</code>, Python drops from <code>1,349 ms</code> (<code>v1</code>) to <code>899 ms</code> (<code>v2</code>, <code>1.50x</code>), and GAS drops from <code>2,277 ms</code> to <code>1,794 ms</code> (<code>1.27x</code>). At <code>N = 50</code>, Python drops from <code>12,710 ms</code> to <code>9,118 ms</code> (<code>1.39x</code>), and GAS drops from <code>23,735 ms</code> to <code>18,848 ms</code> (<code>1.26x</code>). On <code>apiLatencyMs</code>, <code>v2</code> is <code>1.59x</code> to <code>1.96x</code> faster (<code>161</code>–<code>176 ms</code> vs. <code>265</code>–<code>279 ms</code> in Python; <code>120</code>–<code>139 ms</code> vs. <code>235</code>–<code>261 ms</code> in GAS).</li>
+<li><strong>Pattern B Crossover (<code>N = 1</code> vs. <code>N = 50..1,000</code> criteria)</strong>: At <code>N = 1</code>, <code>gemini-decision-2</code> leads (<code>162 ms</code> vs. <code>270 ms</code> in Python, <code>1.67x</code>; <code>172 ms</code> vs. <code>273 ms</code> in GAS, <code>1.59x</code>). At <code>N = 50</code>, <code>gemini-decision-1</code> overtakes <code>gemini-decision-2</code> (<code>329 ms</code> vs. <code>433 ms</code> in Python, <code>0.76x</code>; <code>272 ms</code> vs. <code>329 ms</code> in GAS, <code>0.83x</code>). At <code>N = 1,000</code>, <code>v1</code> finishes in <code>1,693 ms</code> (Python) and <code>1,465 ms</code> (GAS), versus <code>2,284 ms</code> (Python, <code>0.74x</code>) and <code>1,617 ms</code> (GAS, <code>0.91x</code>) for <code>v2</code>.</li>
+</ul>
+<h3 id="interpreting-the-pattern-b-crossover">Interpreting the Pattern B Crossover</h3>
+<p>In our review of the official Gemini Decisions API documentation—which states broadly that <code>gemini-decision-2</code> delivers &ldquo;lower latency at the same price&rdquo; <a href="https://ai.google.dev/gemini-api/docs/models/gemini-decision-2">Ref</a> and that &ldquo;latency stays nearly flat when you ask multiple questions&rdquo; <a href="https://ai.google.dev/gemini-api/docs/decisions.md.txt">Ref</a>—this high-criteria <code>v1</code>/<code>v2</code> crossover is not described. We separate <strong>observed facts</strong> from <strong>engineering hypotheses</strong>:</p>
+<ul>
+<li><strong>Observed scaling facts</strong>: <code>gemini-decision-2</code> has lower base latency at <code>N = 1</code>–<code>10</code>, while <code>gemini-decision-1</code> has a flatter per-criterion slope from <code>N = 50</code> to <code>1,000</code>. Even at <code>N = 1,000</code>, <code>v2</code> finishes in <code>1.62 s</code>–<code>2.28 s</code> (well inside GAS&rsquo;s <code>30 s</code> custom-function and <code>360 s</code> runtime limits), and GAS <code>UrlFetchApp</code> (<code>1,573 ms</code> for <code>v2</code>) matched or beat Python <code>requests</code> (<code>2,273 ms</code>) on <code>apiLatencyMs</code>.</li>
+<li><strong>Engineering hypotheses (not observable from client logs)</strong>: The lower <code>N = 1</code> intercept suggests lighter per-request setup in <code>v2</code>, whereas the steeper <code>N = 50</code>–<code>1,000</code> slope is consistent with extra per-criterion compute in <code>v2</code> (such as spread-aware <code>score</code> clustering and <code>[0, 1]</code> calibration).</li>
+<li><strong>Sensitivity check (document length and criteria text)</strong>: Across <code>80</code> additional paired Python requests (all <code>HTTP 200 OK</code>) comparing a fictional ~150-token support policy (<code>short_support</code>) against a fictional ~2,500-token incident postmortem (<code>long_tech</code>) at <code>N = 1, 10, 50, 100, 500</code>, the crossover shifted modestly: <code>short_support</code> crossed between <code>N = 50</code> (<code>394 ms</code> v2 vs. <code>410 ms</code> v1) and <code>N = 100</code> (<code>385 ms</code> v1 vs. <code>420 ms</code> v2; <code>819 ms</code> vs. <code>1,120 ms</code> at <code>N = 500</code>), whereas <code>long_tech</code> crossed between <code>N = 10</code> (<code>217 ms</code> v2 vs. <code>340 ms</code> v1) and <code>N = 50</code> (<code>398 ms</code> v1 vs. <code>571 ms</code> v2; <code>477 ms</code> vs. <code>576 ms</code> at <code>N = 100</code>, with <code>v2</code> lower on median at <code>N = 500</code> at <code>1,169 ms</code> vs. <code>1,311 ms</code> while <code>v1</code> kept a lower P95 of <code>1,463 ms</code> vs. <code>1,638 ms</code>).</li>
+</ul>
+<h2 id="4-calibration--all-new-empirical-discoveries">4. Calibration &amp; All New Empirical Discoveries</h2>
+<p><img src="https://tanaikech.github.io/image-storage/20261218a/fig3_v1_vs_v2_calibration_en.jpg"
+     alt="Three Major Empirical Discoveries Across Calibration, Agreement, Packing, and Crossover"
+     
+     loading="lazy"
+     decoding="async">
+</p>
+<p><em>Figure 5: Three major empirical discoveries across <code>13,330</code> measured Python decisions per model and the Pattern B latency sweep—Discovery 1 (undocumented Pattern B latency crossover), Discovery 2 (<code>noul</code> auto-triage <code>54.4%</code> to <code>33.9%</code> and spread-aware <code>score</code> confidence <code>0.677</code> vs. <code>0.531</code>), and Discovery 3 (<code>98.0%</code> vs. <code>63.2%</code> agreement and <code>0</code> batch-packing flips across <code>B = 5, 50, 500</code>).</em></p>
+<p><strong>Figure 5</strong> consolidates all <strong>three major discoveries</strong> observed in our benchmark (<code>13,330</code> measured Python decisions per model: <code>5,065</code> <code>noul</code>, <code>4,120</code> <code>choice</code>, <code>4,145</code> <code>score</code>, plus the Pattern B scaling runs). While deterministic code handles threshold checks reliably, AI probability estimates carry inherent variance, so each shift below affects how application code routes decisions:</p>
+<h3 id="discovery-1--undocumented-pattern-b-latency-crossover-n--1-vs-n--501000">Discovery 1 — Undocumented Pattern B Latency Crossover (<code>N = 1</code> vs. <code>N = 50–1,000</code>)</h3>
+<ul>
+<li><strong>What it means in plain words</strong>: <code>gemini-decision-2</code> is faster on quick 1-question checks and 5-question ticket triage (<code>Pattern A</code>, <code>1.24x</code>–<code>1.67x</code> faster), whereas <code>gemini-decision-1</code> is faster when auditing <code>50</code>–<code>1,000</code> criteria on one document in a single call (<code>Pattern B</code>).</li>
+<li><strong>Concrete example</strong>: On a single-criterion check (<code>N = 1</code>), <code>v2</code> finishes in <code>162 ms</code> vs. <code>270 ms</code> for <code>v1</code> in Python (<code>172 ms</code> vs. <code>273 ms</code> in GAS). On a <code>1,000</code>-criterion contract audit (<code>N = 1,000</code>), <code>v1</code> finishes in <code>1,693 ms</code> vs. <code>2,284 ms</code> for <code>v2</code> in Python (<code>1,465 ms</code> vs. <code>1,617 ms</code> in GAS), and the crossover shifts modestly by document length (<code>N = 50–100</code> on <code>short_support</code> vs. <code>N = 10–50</code> on <code>long_tech</code>).</li>
+</ul>
+<h3 id="discovery-2--calibration--confidence-shift-noul-544-to-339-score-0677-vs-0531">Discovery 2 — Calibration &amp; Confidence Shift (<code>noul</code> <code>54.4%</code> to <code>33.9%</code>, <code>score</code> <code>0.677</code> vs. <code>0.531</code>)</h3>
+<ul>
+<li><strong>Auto-triage (<code>noul</code> Yes/No)</strong>: <code>gemini-decision-2</code> makes Yes/No answers more decisive by opening probabilities from <code>[0.010, 0.990]</code> to <code>[0.003, 0.998]</code> and raising median confidence from <code>0.817</code> to <code>0.914</code>. Under a <code>&lt; 0.85</code> human-review rule, <code>v2</code> cuts escalations by <code>20.5</code> percentage points—sending ~<code>34</code> out of <code>100</code> tickets (<code>1,715 / 5,065</code>, <code>33.9%</code>) to human review instead of ~<code>54</code> (<code>2,755 / 5,065</code>, <code>54.4%</code>) in <code>v1</code>.</li>
+<li><strong>Threshold caution (<code>score</code> and <code>choice</code>)</strong>: In <code>v1</code>, <code>score</code> <code>confidence</code> equaled the single highest bucket probability (<code>|confidence - max(probabilities)| = 0.000</code>, median <code>0.506</code>). In <code>v2</code>, <code>confidence</code> rises when adjacent ratings like <code>3</code> and <code>4</code> cluster together (<code>0.677</code> median vs. <code>0.531</code> <code>max(probabilities)</code>, median difference <code>0.139</code>, max <code>0.254</code>), so <code>v1</code> auto-approval thresholds become too permissive if reused blindly and must be recalibrated (<code>score</code> <code>&lt; 0.85</code> stayed <code>93.8%</code> in both models, while <code>choice</code> <code>&lt; 0.85</code> rose from <code>52.5%</code> to <code>61.4%</code>).</li>
+</ul>
+<h3 id="discovery-3--scale-dependent-agreement--batch-packing-stability-980-vs-632-0-flips">Discovery 3 — Scale-Dependent Agreement &amp; Batch-Packing Stability (<code>98.0%</code> vs. <code>63.2%</code>, <code>0</code> Flips)</h3>
+<ul>
+<li><strong>Agreement divergence</strong>: On simple 5-question triage over short support messages (<code>Pattern A</code>, <code>5</code> repeats), <code>98.0%</code> of decisions match (<code>98</code> out of <code>100</code> decisions: <code>100.0%</code> <code>score</code>, <code>98.0%</code> <code>noul</code>, <code>96.0%</code> <code>choice</code>), so migrating from <code>v1</code> to <code>v2</code> barely changes outcomes. On a dense <code>1,000</code>-criterion contract audit (<code>Pattern B</code>, <code>5</code> repeats), however, only <code>63.2%</code> (<code>632</code> out of <code>1,000</code> criteria) match and ~<code>368</code> change (<code>choice</code> <code>68.5%</code>, <code>noul</code> <code>63.2%</code>, <code>score</code> <code>58.0%</code>, such as a boundary criterion shifting from score <code>3</code> in <code>v1</code> to score <code>4</code> in <code>v2</code>), so switching blindly without pre-migration testing on your own data risks shifting over a third of complex audit outcomes.</li>
+<li><strong>Batch-packing stability</strong>: Although official docs note <code>v2</code> outputs can shift when other criteria are packed in the same HTTP request <a href="https://ai.google.dev/gemini-api/docs/decisions.md.txt">Ref</a>, packing <code>5</code> anchor criteria (<code>q0001</code>–<code>q0005</code>) with <code>0</code>, <code>45</code>, or <code>495</code> co-batched criteria (<code>B = 5, 50, 500</code>) produced <strong><code>0.0</code> median value shift, <code>0.0</code> median confidence shift, <code>0</code> decision flips, and <code>0</code> <code>NeedsReview</code> flips</strong> in both models within this benchmark.</li>
+</ul>
+<h2 id="summary">Summary</h2>
+<p><img src="https://tanaikech.github.io/image-storage/20261218a/fig5_summary_matrix_en.jpg"
+     alt="Uniform Summary Matrix Comparing gemini-decision-1 and gemini-decision-2"
+     
+     loading="lazy"
+     decoding="async">
+</p>
+<p><em>Figure 6: Unified summary matrix comparing <code>gemini-decision-1</code> and <code>gemini-decision-2</code> across runtime-specific latency (Python and GAS) and model-wide calibration, agreement, and cost.</em></p>
+<p><strong>Figure 6</strong> summarizes the full benchmark comparison across Python and Google Apps Script.</p>
+<ul>
+<li><strong>Speed</strong>: Choose <code>gemini-decision-2</code> when evaluating many separate inputs or a single criterion (<code>1.24x</code>–<code>1.67x</code> faster). Choose <code>gemini-decision-1</code> on the Developer API when auditing <code>50</code>–<code>1,000</code> criteria in a single request, where <code>v1</code> is faster.</li>
+<li><strong>Decisions and thresholds</strong>: <code>gemini-decision-2</code> cuts human-review escalations on Yes/No checks (<code>54.4%</code> to <code>33.9%</code>), matches <code>v1</code> on simple 5-question triage (<code>98.0%</code> agreement), and stays stable when packing up to <code>500</code> questions (<code>0</code> flips). On <code>1,000</code>-criterion audits, <code>36.8%</code> of decisions change (<code>63.2%</code> agreement) and <code>score</code> <code>confidence</code> runs higher, so test on your own data and recalibrate thresholds before switching.</li>
+<li><strong>Checklist and re-verification</strong>: Drop any <code>[0.01, 0.99]</code> probability assumptions, read <code>max(probabilities.values())</code> explicitly if you need the top <code>score</code> bin probability, use <code>v2</code> if you target Vertex AI Preview (<code>v2</code> only) <a href="https://docs.cloud.google.com/gemini/platform/models/gemini/decision.md.txt">Ref</a>, and re-run latency and threshold checks periodically because managed API updates after <strong>December 18, 2026</strong> can shift both curves.</li>
+</ul>
+<h2 id="point-in-time-scope-december-18-2026-and-ongoing-re-verification">Point-in-Time Scope (December 18, 2026) and Ongoing Re-Verification</h2>
+<ul>
+<li><strong>Snapshot of live managed endpoints</strong>: Both the <code>Pattern B</code> latency crossover (<code>10–100</code> criteria depending on document length) and the calibration/agreement shifts (<code>54.4%</code> to <code>33.9%</code> <code>noul</code> review rate, <code>0.677</code> vs. <code>0.531</code> <code>score</code> confidence, <code>63.2%</code> agreement at <code>N = 1,000</code>) reflect the live serving stack and model weights measured on <strong>December 18, 2026</strong>.</li>
+<li><strong>Future updates can move both curves</strong>: Managed APIs undergo ongoing backend serving optimizations, scheduler or batching updates, and calibration refinements (and <code>gemini-decision-2</code> on Vertex AI remains in Preview as of December 2026), so future platform updates can shift the latency crossover point or probability calibration.</li>
+<li><strong>Repeatable regression check</strong>: Treat these findings as a <strong>repeatable regression baseline</strong> rather than a permanent static verdict—re-measure your own latency curve and <code>noul</code>/<code>score</code> threshold hit rates periodically and before major production cutovers.</li>
+</ul>
+
+  
+  <h4><i class="fas fa-share-alt" aria-hidden="true"></i>&nbsp;Share!</h4>
+<ul class="share-buttons">
+	<li><a href="https://www.facebook.com/sharer/sharer.php?u=https%3a%2f%2ftanaikech.github.io%2f2026%2f12%2f18%2fbenchmarking-gemini-decision-2-vs.-decision-1%2f" target="_blank" title="Share on Facebook"><i class="fab fa-facebook" aria-hidden="true"></i><span class="sr-only">Share on Facebook</span></a>
+	</li>&nbsp;&nbsp;&nbsp;
+	<li><a href="https://twitter.com/intent/tweet?source=https%3a%2f%2ftanaikech.github.io%2f2026%2f12%2f18%2fbenchmarking-gemini-decision-2-vs.-decision-1%2f" target="_blank" title="Tweet"><i class="fab fa-twitter" aria-hidden="true"></i><span class="sr-only">Tweet</span></a>
+	</li>&nbsp;&nbsp;&nbsp;
+	<li><a href="https://plus.google.com/share?url=https%3a%2f%2ftanaikech.github.io%2f2026%2f12%2f18%2fbenchmarking-gemini-decision-2-vs.-decision-1%2f" target="_blank" title="Share on Google+"><i class="fab fa-google-plus" aria-hidden="true"></i><span class="sr-only">Share on Google+</span></a>
+	</li>&nbsp;&nbsp;&nbsp;
+	<li><a href="http://www.tumblr.com/share?v=3&u=https%3a%2f%2ftanaikech.github.io%2f2026%2f12%2f18%2fbenchmarking-gemini-decision-2-vs.-decision-1%2f" target="_blank" title="Post to Tumblr"><i class="fab fa-tumblr" aria-hidden="true"></i><span class="sr-only">Post to Tumblr</span></a>
+	</li>&nbsp;&nbsp;&nbsp;
+	<li><a href="http://pinterest.com/pin/create/button/?url=https%3a%2f%2ftanaikech.github.io%2f2026%2f12%2f18%2fbenchmarking-gemini-decision-2-vs.-decision-1%2f" target="_blank" title="Pin it"><i class="fab fa-pinterest-p" aria-hidden="true"></i><span class="sr-only">Pin it</span></a>
+	</li>&nbsp;&nbsp;&nbsp;
+	<li><a href="http://www.reddit.com/submit?url=https%3a%2f%2ftanaikech.github.io%2f2026%2f12%2f18%2fbenchmarking-gemini-decision-2-vs.-decision-1%2f" target="_blank" title="Submit to Reddit"><i class="fab fa-reddit-alien" aria-hidden="true"></i><span class="sr-only">Submit to Reddit</span></a>
+	</li>
+</ul>
+
+
+<style>
+	ul.share-buttons{
+	  list-style: none;
+	  padding: 0;
+	}
+
+	ul.share-buttons li{
+	  display: inline;
+	}
+
+	ul.share-buttons .sr-only{
+	  position: absolute;
+	  clip: rect(1px 1px 1px 1px);
+	  clip: rect(1px, 1px, 1px, 1px);
+	  padding: 0;
+	  border: 0;
+	  height: 1px;
+	  width: 1px;
+	  overflow: hidden;
+	}
+</style>
+
+
+  
+<nav class="prev-next-posts">
+  <div class="prev-post">
+    
+      <span class="nav-label">Previous Article</span>
+      <a href="https://tanaikech.github.io/2026/12/16/co-researching-chemo-neuropathy-for-my-family-with-gemini-and-antigravity/">Co-Researching Chemo Neuropathy for My Family with Gemini and Antigravity</a>
+    
+  </div>
+  <div class="next-post">
+    
+  </div>
+</nav>
+
+<style>
+.prev-next-posts {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border-color);
+  gap: 2rem;
+}
+.prev-post, .next-post {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.next-post {
+  text-align: right;
+}
+.nav-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+.prev-next-posts a {
+  font-weight: 600;
+  font-size: 1.1rem;
+  text-decoration: none;
+}
+@media (max-width: 600px) {
+  .prev-next-posts { flex-direction: column; text-align: left; }
+  .next-post { text-align: left; }
+}
+</style>
+
+
+  
+  
+  
+  
+
+  
+
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-content">
+      <div class="footer-social"><a href="https://twitter.com/tanaikech" target="_blank" rel="me" title="twitter">
+                  <i class="fab fa-x-twitter"></i>
+                </a><a href="https://github.com/tanaikech" target="_blank" rel="me" title="github">
+                  <i class="fab fa-github"></i>
+                </a><a href="https://linkedin.com/in/tanaike" target="_blank" rel="me" title="linkedin">
+                  <i class="fab fa-linkedin"></i>
+                </a><a href="https://www.youtube.com/@tanaike" target="_blank" rel="me" title="youtube">
+                  <i class="fab fa-youtube"></i>
+                </a><a href="https://medium.com/@tanaike" target="_blank" rel="me" title="medium">
+                  <i class="fab fa-medium"></i>
+                </a><a href="https://stackoverflow.com/users/7108653" target="_blank" rel="me" title="stackoverflow">
+                  <i class="fab fa-stack-overflow"></i>
+                </a><a href="https://zenn.dev/tanaike" target="_blank" rel="me" title="zenn">
+                  <i class="fas fa-edit"></i>
+                </a><a href="https://dev.to/tanaike" target="_blank" rel="me" title="devto">
+                  <i class="fab fa-dev"></i>
+                </a><a href="https://devpost.com/tanaike" target="_blank" rel="me" title="devpost">
+                  <i class="fas fa-terminal"></i>
+                </a><a href="https://orcid.org/0009-0004-2510-1163" target="_blank" rel="me" title="orcid">
+                  <i class="fab fa-orcid"></i>
+                </a>
+      </div>
+      
+      <p class="copyright">
+        &copy; 2026 tanaike - Google Apps Script, Gemini API, and Developer Tips. Built with <a href="https://gohugo.io" target="_blank">Hugo</a>.
+      </p>
+    </div>
+  </footer>
+
+  <script src="https://tanaikech.github.io/js/eclipse.js"></script>
+
+  
+  
+
+  
+  
+
+  
+
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-J3Z6T50WL5"></script>
+<script>
+  
+  if (window.location.hostname != "localhost") {
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-J3Z6T50WL5');
+  }
+</script>
+
+
+
+  
+
+  
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" crossorigin="anonymous">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" crossorigin="anonymous"
+      onload="renderMathInElement(document.body, {
+        delimiters: [
+          {left: '$$', right: '$$', display: true},
+          {left: '\\[', right: '\\]', display: true},
+          {left: '\\begin{equation}', right: '\\end{equation}', display: true},
+          {left: '\\begin{align}', right: '\\end{align}', display: true},
+          {left: '\\begin{alignat}', right: '\\end{alignat}', display: true},
+          {left: '\\begin{gather}', right: '\\end{gather}', display: true},
+          {left: '\\begin{CD}', right: '\\end{CD}', display: true},
+          {left: '$', right: '$', display: false},
+          {left: '\\(', right: '\\)', display: false}
+        ],
+        throwOnError: false,
+        ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      });"></script>
+
+</body>
+</html>
+
