@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="generator" content="Hugo 0.157.0">
+
+  
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+
+  
+  <meta name="theme-color" content="#050505">
+
+  
+  <meta name="google-site-verification" content="googleccbde819fe280caa.html" />
+
+  
+  
+
+  <meta name="keywords" content="Gemini, python, AI, Benchmark">
+
+  <meta name="description" content="Gists
+
+Can zero-output-token AI compete in 60 games? Speed, cost, strength, and thinking-cap traps
+
+Abstract
+We run a 60-game round-robin (10 Othello and 10 Chess games per model) comparing Gemini Decisions API (gemini-decision-2, gemini-decision-1) against standard generation models (gemini-3.8-flash, gemini-4-hydrogen, gemini-4-helium, gemini-4-neon). Across 3,819 moves, only 1 retry and 0 fallbacks occurred. gemini-4-helium went undefeated in Chess (9–0–1), while gemini-4-hydrogen and gemini-4-neon tied atop Othello (8–2–0). Decisions API models trailed in raw strength yet ran 5–27× faster at lower cost with zero output tokens. We also report a failure case study without thinking caps.">
+
+  
+  <link rel="canonical" href="https://tanaikech.github.io/2026/12/21/benchmarking-gemini-decisions-api-on-othello-and-chess-against-token-generation/">
+
+  
+  <title>Benchmarking Gemini Decisions API on Othello and Chess Against Token Generation | tanaike - Google Apps Script, Gemini API, and Developer Tips</title>
+
+  
+  <meta property="og:title" content="Benchmarking Gemini Decisions API on Othello and Chess Against Token Generation">
+  <meta property="og:description" content="Gists
+
+Can zero-output-token AI compete in 60 games? Speed, cost, strength, and thinking-cap traps
+
+Abstract
+We run a 60-game round-robin (10 Othello and 10 Chess games per model) comparing Gemini Decisions API (gemini-decision-2, gemini-decision-1) against standard generation models (gemini-3.8-flash, gemini-4-hydrogen, gemini-4-helium, gemini-4-neon). Across 3,819 moves, only 1 retry and 0 fallbacks occurred. gemini-4-helium went undefeated in Chess (9–0–1), while gemini-4-hydrogen and gemini-4-neon tied atop Othello (8–2–0). Decisions API models trailed in raw strength yet ran 5–27× faster at lower cost with zero output tokens. We also report a failure case study without thinking caps.">
+  <meta property="og:url" content="https://tanaikech.github.io/2026/12/21/benchmarking-gemini-decisions-api-on-othello-and-chess-against-token-generation/">
+  <meta property="og:site_name" content="tanaike - Google Apps Script, Gemini API, and Developer Tips">
+  <meta property="og:type" content="article"><meta property="og:image" content="https://tanaikech.github.io/img/og-main.png">
+
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@tanaikech">
+  <meta name="twitter:title" content="Benchmarking Gemini Decisions API on Othello and Chess Against Token Generation">
+  <meta name="twitter:description" content="Gists
+
+Can zero-output-token AI compete in 60 games? Speed, cost, strength, and thinking-cap traps
+
+Abstract
+We run a 60-game round-robin (10 Othello and 10 Chess games per model) comparing Gemini Decisions API (gemini-decision-2, gemini-decision-1) against standard generation models (gemini-3.8-flash, gemini-4-hydrogen, gemini-4-helium, gemini-4-neon). Across 3,819 moves, only 1 retry and 0 fallbacks occurred. gemini-4-helium went undefeated in Chess (9–0–1), while gemini-4-hydrogen and gemini-4-neon tied atop Othello (8–2–0). Decisions API models trailed in raw strength yet ran 5–27× faster at lower cost with zero output tokens. We also report a failure case study without thinking caps.">
+  <meta name="twitter:image" content="https://tanaikech.github.io/img/og-main.png">
+
+  
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [{
+        "@type": "BlogPosting",
+        "headline": "\"Benchmarking Gemini Decisions API on Othello and Chess Against Token Generation\"",
+        "description": "\"\\u003cp\\u003e\\u003ca href=\\\"https://gist.github.com/tanaikech/8c83017e91dab2375a447b4385a0a1bc\\\"\\u003eGists\\u003c/a\\u003e\\u003c/p\\u003e\\n\\u003cblockquote\\u003e\\n\\u003cp\\u003e\\u003cstrong\\u003eCan zero-output-token AI compete in 60 games? Speed, cost, strength, and thinking-cap traps\\u003c/strong\\u003e\\u003c/p\\u003e\\n\\u003c/blockquote\\u003e\\n\\u003ch2 id=\\\"abstract\\\"\\u003eAbstract\\u003c/h2\\u003e\\n\\u003cp\\u003eWe run a 60-game round-robin (10 Othello and 10 Chess games per model) comparing Gemini Decisions API (\\u003ccode\\u003egemini-decision-2\\u003c/code\\u003e, \\u003ccode\\u003egemini-decision-1\\u003c/code\\u003e) against standard generation models (\\u003ccode\\u003egemini-3.8-flash\\u003c/code\\u003e, \\u003ccode\\u003egemini-4-hydrogen\\u003c/code\\u003e, \\u003ccode\\u003egemini-4-helium\\u003c/code\\u003e, \\u003ccode\\u003egemini-4-neon\\u003c/code\\u003e). Across 3,819 moves, only 1 retry and 0 fallbacks occurred. \\u003ccode\\u003egemini-4-helium\\u003c/code\\u003e went undefeated in Chess (9–0–1), while \\u003ccode\\u003egemini-4-hydrogen\\u003c/code\\u003e and \\u003ccode\\u003egemini-4-neon\\u003c/code\\u003e tied atop Othello (8–2–0). Decisions API models trailed in raw strength yet ran 5–27× faster at lower cost with zero output tokens. We also report a failure case study without thinking caps.\\u003c/p\\u003e\"",
+        "url": "\"https://tanaikech.github.io/2026/12/21/benchmarking-gemini-decisions-api-on-othello-and-chess-against-token-generation/\"",
+        "datePublished": "\"2026-12-21T13:24:01+09:00\"",
+        "dateModified": "\"2026-12-21T13:24:01+09:00\"",
+        "wordCount":  4223 ,
+        "author": {
+          "@id": "https:\/\/tanaikech.github.io\/#person"
+        },
+        "publisher": {
+          "@id": "https:\/\/tanaikech.github.io\/#person"
+        },
+        "image": {
+          "@type": "ImageObject",
+          "url": "\"https://tanaikech.github.io/img/og-main.png\"",
+          "width": 1200,
+          "height": 630
+        },
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "\"https://tanaikech.github.io/2026/12/21/benchmarking-gemini-decisions-api-on-othello-and-chess-against-token-generation/\""
+        }
+      },{
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "\"https://tanaikech.github.io/\""
+          },{
+            "@type": "ListItem",
+            "position": 2,
+            "name": "\"Benchmarking Gemini Decisions API on Othello and Chess Against Token Generation\"",
+            "item": "\"https://tanaikech.github.io/2026/12/21/benchmarking-gemini-decisions-api-on-othello-and-chess-against-token-generation/\""
+          }]
+      },      {
+        "@type": "Person",
+        "@id": "https:\/\/tanaikech.github.io\/#person",
+        "name": "Kanshi Tanaike",
+        "alternateName": "tanaike",
+        "url": "\"https://tanaikech.github.io/\"",
+        "image": "\"https://tanaikech.github.io/img/og-main.png\"",
+        "jobTitle": "Google Developer Expert",
+        "honorificPrefix": "Ph.D.",
+        "description": "Japanese scientist, Physicist and Google Developer Expert for Google Workspace.",
+        "award": "First place in the Outstanding GDE Award 2025",
+        "sameAs": [
+          "https://twitter.com/tanaikech",
+          "https://github.com/tanaikech",
+          "https://stackoverflow.com/users/7108653/tanaike",
+          "https://developers.google.com/community/experts/directory?text=tanaike",
+          "https://zenn.dev/tanaike",
+          "https://medium.com/@tanaike",
+          "https://orcid.org/0009-0004-2510-1163"
+        ]
+      }
+    ]
+  }
+  </script>
+
+  
+  <link rel="stylesheet" href="https://tanaikech.github.io/css/eclipse.css">
+  
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  
+  <link rel="shortcut icon" href="https://tanaikech.github.io/img/favicon.ico" type="image/x-icon" />
+  
+  
+  
+
+  
+  
+  
+</head>
+
+
+<body>
+  <div id="progress-bar"></div>
+  
+  <header class="site-header">
+    <div class="header-container">
+      
+      <div class="header-top">
+        <div class="site-title">
+          <a href="https://tanaikech.github.io/">TANAIKE</a>
+          
+            <div class="site-subtitle">The Thinker</div>
+          
+        </div>
+
+        
+        <button id="menu-toggle" class="menu-toggle" aria-label="Toggle menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+
+      
+      <div id="mobile-menu" class="mobile-menu-content">
+        <div class="nav-row">
+          <div class="nav-links">
+            
+              <a href="https://tanaikech.github.io/about/" title="">
+                <i class='fa fa-user fa-fw'></i> About
+              </a>
+            
+              <a href="https://tanaikech.github.io/post/" title="">
+                <i class='fa fa-list fa-fw'></i> Articles
+              </a>
+            
+              <a href="https://tanaikech.github.io/topics/" title="">
+                <i class='fa fa-folder fa-fw'></i> Topics
+              </a>
+            
+              <a href="https://tanaikech.github.io/tags/" title="">
+                <i class='fa fa-tags fa-fw'></i> Tags
+              </a>
+            
+              <a href="https://tanaikech.github.io/contact/" title="">
+                <i class='fa fa-phone fa-fw'></i> Contact
+              </a>
+            
+              <a href="https://tanaikech.github.io/link/" title="">
+                <i class='fa fa-thumbs-up fa-fw'></i> Links
+              </a>
+            
+              <a href="https://tanaikech.github.io/webapps/" title="">
+                <i class='fas fa-toolbox'></i> Web Applications
+              </a>
+            
+              <a href="https://tanaikech.github.io/donate/" title="">
+                <i class='fas fa-donate'></i> Donate
+              </a>
+            
+              <a href="https://tanaikech.github.io/" title="">
+                <i class='fa fa-home fa-fw'></i> Home
+              </a>
+            
+          </div>
+        </div>
+
+        <div class="social-links-row"><a href="https://twitter.com/tanaikech" target="_blank" rel="me">
+                <i class="fab fa-x-twitter"></i> X
+              </a><a href="https://medium.com/@tanaike" target="_blank" rel="me">
+                <i class="fab fa-medium"></i> Medium
+              </a><a href="https://www.youtube.com/@tanaike" target="_blank" rel="me">
+                <i class="fab fa-youtube"></i> YouTube
+              </a><a href="https://linkedin.com/in/tanaike" target="_blank" rel="me">
+                <i class="fab fa-linkedin"></i> LinkedIn
+              </a><a href="https://github.com/tanaikech" target="_blank" rel="me">
+                <i class="fab fa-github"></i> GitHub
+              </a><a href="https://gist.github.com/tanaikech" target="_blank" rel="me">
+                <i class="fas fa-code"></i> Gists
+              </a><a href="https://stackoverflow.com/users/7108653" target="_blank" rel="me">
+                <i class="fab fa-stack-overflow"></i> Stack Overflow
+              </a><a href="https://dev.to/tanaike" target="_blank" rel="me">
+                <i class="fab fa-dev"></i> DEV
+              </a><a href="https://zenn.dev/tanaike" target="_blank" rel="me">
+                <i class="fas fa-edit"></i> Zenn
+              </a><a href="https://devpost.com/tanaike" target="_blank" rel="me">
+                <i class="fas fa-terminal"></i> Devpost
+              </a><a href="https://orcid.org/0009-0004-2510-1163" target="_blank" rel="me">
+                <i class="fab fa-orcid"></i> ORCID
+              </a></div>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="main">
+
+
+<div class="header">
+  <h1>Benchmarking Gemini Decisions API on Othello and Chess Against Token Generation</h1>
+  <h2></h2>
+</div>
+<div class="content">
+
+  <div class="post-meta">
+
+  <div>
+    <i class="fa fa-calendar fa-fw"></i>
+    <time>21 Dec 2026, 13:24</time>
+  </div>
+
+  
+
+  
+  
+  
+  <div>
+    <i class="fa fa-folder fa-fw"></i>
+    
+      <a class="post-taxonomy-topic" href="https://tanaikech.github.io/topics/report">report</a>&nbsp;&#47;
+    
+      <a class="post-taxonomy-topic" href="https://tanaikech.github.io/topics/benchmark">Benchmark</a>&nbsp;&#47;
+    
+      <a class="post-taxonomy-topic" href="https://tanaikech.github.io/topics/pythontips">PythonTips</a>
+    
+  </div>
+  
+  
+
+  
+  
+  
+  <div>
+    <i class="fa fa-tags fa-fw"></i>
+    
+      <a class="post-taxonomy-tag" href="https://tanaikech.github.io/tags/gemini">Gemini</a>&nbsp;&#47;
+    
+      <a class="post-taxonomy-tag" href="https://tanaikech.github.io/tags/python">python</a>&nbsp;&#47;
+    
+      <a class="post-taxonomy-tag" href="https://tanaikech.github.io/tags/ai">AI</a>&nbsp;&#47;
+    
+      <a class="post-taxonomy-tag" href="https://tanaikech.github.io/tags/benchmark">Benchmark</a>
+    
+  </div>
+  
+  
+
+</div>
+
+  <p><a href="https://gist.github.com/tanaikech/8c83017e91dab2375a447b4385a0a1bc">Gists</a></p>
+<blockquote>
+<p><strong>Can zero-output-token AI compete in 60 games? Speed, cost, strength, and thinking-cap traps</strong></p>
+</blockquote>
+<h2 id="abstract">Abstract</h2>
+<p>We run a 60-game round-robin (10 Othello and 10 Chess games per model) comparing Gemini Decisions API (<code>gemini-decision-2</code>, <code>gemini-decision-1</code>) against standard generation models (<code>gemini-3.8-flash</code>, <code>gemini-4-hydrogen</code>, <code>gemini-4-helium</code>, <code>gemini-4-neon</code>). Across 3,819 moves, only 1 retry and 0 fallbacks occurred. <code>gemini-4-helium</code> went undefeated in Chess (9–0–1), while <code>gemini-4-hydrogen</code> and <code>gemini-4-neon</code> tied atop Othello (8–2–0). Decisions API models trailed in raw strength yet ran 5–27× faster at lower cost with zero output tokens. We also report a failure case study without thinking caps.</p>
+<h2 id="introduction">Introduction</h2>
+<p>In my earlier articles on Gemini Decisions API, I explored <a href="https://medium.com/google-cloud/zero-output-token-ai-in-google-apps-script-with-gemini-decisions-api-839c5a384fe1">zero-output-token AI in Google Apps Script</a>, <a href="https://medium.com/google-cloud/auditing-documents-images-with-gemini-decisions-api-bbe3b8befeef">multimodal document and image auditing</a>, and <a href="https://dev.to/gde/benchmarking-gemini-decision-2-vs-decision-1-1eni">benchmarking Gemini Decision 2 vs. Decision 1</a>. Those studies helped clarify single-step classification and scoring, yet left two practical questions open: how do <code>gemini-decision-2</code> and <code>gemini-decision-1</code> actually perform alongside standard generation models, and can a zero-output-token API act as a <strong>low-latency, low-cost opponent</strong> inside turn-by-turn games like Othello and Chess?</p>
+<p>Board games stress-test sequential decision-making because every move changes the next board state, and errors cannot hide behind fluent text. Asking a standard generation model to think through every possible board line quickly drives up latency and cost. Building on the low cost, low latency, and broad versatility demonstrated in the earlier articles, this study tests how well Decisions API adapts to turn-by-turn games—putting all six active Gemini models on an equal footing to show where Decisions API fits versus where token generation is worth the extra time and spend.</p>
+<p>Here are the three goals of this article:</p>
+<ul>
+<li><strong>Test Decisions API as a fast, low-cost game AI</strong>: Apply the zero-output-token, legal-move-only pipeline to Othello and Chess to verify whether <code>gemini-decision-2</code> and <code>gemini-decision-1</code> can serve as responsive, low-cost opponents.</li>
+<li><strong>Compare fairly against standard generation models</strong>: Run a balanced 60-game round-robin (<code>thinkingBudget: 1024</code>, <code>maxOutputTokens: 4096</code>) where all six models play 10 Othello and 10 Chess games each, visualizing speed, cost, and playing strength.</li>
+<li><strong>Share engineering lessons</strong>: Analyze how uncapped thinking tokens drove runaway retry costs, how automatic fallback moves (program-selected legal substitutes when a model fails to return one) distorted apparent game outcomes, and how prompt fairness compares across the two API styles.</li>
+</ul>
+<p><img src="https://tanaikech.github.io/image-storage/20261221a/fig1_hero_en.png"
+     alt="Two parallel arenas for Othello and Chess, each pitting Gemini Decisions API against standard generation models, highlighting low latency, low cost, and strength evaluation"
+     
+     loading="lazy"
+     decoding="async">
+
+<em>Figure 1: Two parallel benchmark arenas—Othello (left) and Chess (right)—each pitting Gemini Decisions API against standard generation models to evaluate low latency, low cost, playing strength, and practical use cases.</em></p>
+<p><strong>Figure 1</strong> summarizes the parallel Othello and Chess benchmark design.</p>
+<h2 id="algorithm-architecture-and-fair-setup">Algorithm, Architecture, and Fair Setup</h2>
+<p>Our core rule is simple: <strong>Python enforces the board rules; the AI only picks a move.</strong> The game engines (<a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/src/engine/othello.py">othello.py</a> and <a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/src/engine/chess_game.py">chess_game.py</a> using <code>python-chess</code>) track the board, list every legal move, check repetitions or checkmates, and decide the winner. Neither API is trusted to enforce rules on its own.</p>
+<p><img src="https://tanaikech.github.io/image-storage/20261221a/fig2_architecture_en.png"
+     alt="System architecture connecting the CLI benchmark, replay JSON/PGN logs, FastAPI web UI, and video exporter"
+     
+     loading="lazy"
+     decoding="async">
+
+<em>Figure 2: System architecture connecting the CLI benchmark runner, JSON/PGN replay logs, EN/JA FastAPI web viewer, and FFmpeg MP4/GIF video export.</em></p>
+<p><strong>Figure 2</strong> shows how the benchmark runner (<a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/scripts/run_hard_rr_opt1.py">run_hard_rr_opt1.py</a>), replay logs, bilingual FastAPI web viewer (<a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/src/web/app.py">app.py</a>), and video exporter (<a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/src/export/video_export.py">video_export.py</a>) fit together.</p>
+<p><img src="https://tanaikech.github.io/image-storage/20261221a/fig3_algorithm_en.png"
+     alt="Workflow comparison between Decisions API strategies and standard generateContent retry loop"
+     
+     loading="lazy"
+     decoding="async">
+
+<em>Figure 3: High-level workflow comparing Decisions API strategies (left) against the standard generateContent JSON parsing and 3-retry loop (right).</em></p>
+<p><strong>Figure 3</strong> contrasts the two API paths at a high level: Decisions API scores legal moves directly in a single pass, whereas standard <code>generateContent</code> emits JSON text inside a retry loop.</p>
+<h3 id="step-by-step-move-selection-decisions-api-vs-standard-generation">Step-by-Step Move Selection: Decisions API vs. Standard Generation</h3>
+<p>Think of the three difficulty levels like playing cards: <code>easy</code> picks casually with variety, <code>normal</code> plays the best-looking card immediately, and <code>hard</code> pauses to imagine how the opponent would reply first.</p>
+<p><img src="https://tanaikech.github.io/image-storage/20261221a/fig3b_decisions_workflow_en.png"
+     alt="Illustrated 4-step workflow showing how Gemini Decisions API picks a move across Easy, Normal, and Hard difficulties"
+     
+     loading="lazy"
+     decoding="async">
+
+<em>Figure 4: Step-by-step Decisions API move-selection workflow from Python legal-move enumeration through 1-ply choice, Easy/Normal/Hard branching, and deterministic board update.</em></p>
+<p><strong>Figure 4</strong> walks through all four steps of <a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/src/ai/decisions_player.py">decisions_player.py</a>:</p>
+<ul>
+<li><strong>Steps 1–2 (Legal moves and 1-ply <code>choice</code>)</strong>: Python enumerates all legal moves (up to <code>255</code> options). The API returns calibrated probabilities over those options in a single pass with <code>0</code> output tokens, so illegal moves cannot be chosen.</li>
+<li><strong>Step 3 (<code>easy</code> / <code>normal</code> / <code>hard</code>)</strong>: <code>easy</code> samples weighted random picks from the top <code>5</code> candidates; <code>normal</code> takes the top probability (<code>argmax</code>, <code>1</code> call/move); <code>hard</code> narrows to the top <code>6</code> candidates, expands up to <code>6</code> opponent replies each (at most <code>36</code> leaf positions, well under the <code>1,000</code>-question limit), scores them in <code>1</code> batched <code>score</code> request on a 7-level positional rubric, and chooses via minimax (<code>2</code> calls/move).</li>
+<li><strong>Step 4 (Apply and log)</strong>: Python applies the move deterministically and writes the replay record.</li>
+</ul>
+<p><img src="https://tanaikech.github.io/image-storage/20261221a/fig3c_gen_workflow_en.png"
+     alt="Illustrated 4-step workflow showing how standard generateContent models choose a move with thinking-token budget and 3-retry loop"
+     
+     loading="lazy"
+     decoding="async">
+
+<em>Figure 5: Mirror 4-step workflow for standard generation models (<code>generateContent</code>), showing hidden thinking tokens sharing <code>maxOutputTokens</code>, JSON/legality checks, up to <code>3×</code> retries, and deterministic fallback.</em></p>
+<p>By contrast, <strong>Figure 5</strong> illustrates the 4-step flow inside <a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/src/ai/gen_player.py">gen_player.py</a>. For standard generation models, <code>easy</code>, <code>normal</code>, and <code>hard</code> combine prompt instructions, <code>temperature</code>, and <code>maxOutputTokens</code>:</p>
+<ul>
+<li><strong>Role and limits of <code>temperature</code></strong>: <code>easy</code> uses <code>1.0</code>, <code>normal</code> uses <code>0.2</code>, and <code>hard</code> uses <code>0.0</code>. Higher <code>temperature</code> (<code>1.0</code>) flattens the token distribution so second- or third-choice moves appear more often, giving human players more variety and mistakes, whereas <code>0.0</code> picks the highest-probability move nearly deterministically. However, lowering <code>temperature</code> alone does not add lookahead depth; tactical prompts and thinking budget handle that.</li>
+<li><strong>How <code>maxOutputTokens</code> maps to difficulty</strong>: Although the final JSON move takes only a few dozen tokens, reasoning models share <code>maxOutputTokens</code> with hidden thinking tokens. Defaults therefore step up from <code>256</code> (<code>easy</code>) to <code>512</code> (<code>normal</code>) and <code>1024</code> (<code>hard</code>, overridden to <code>4096</code> in our main run) to vary how much reasoning is allowed.</li>
+<li><strong>The <code>maxOutputTokens</code>-only trap</strong>: Without an explicit <code>thinkingBudget</code>, reasoning models do not reserve headroom for the JSON answer and instead truncate mid-thought, triggering retry loops (detailed in our case study below). Always pair <code>thinkingBudget</code> with a comfortably larger <code>maxOutputTokens</code>.</li>
+<li><strong>Validity of this difficulty design</strong>: Stepping <code>temperature</code> down (<code>1.0 → 0.2 → 0.0</code>) is a reasonable way to reduce randomness and blunders on non-reasoning models. On reasoning models, however, stepping <code>maxOutputTokens</code> (<code>256</code> / <code>512</code> / <code>1024</code>) does not smoothly scale playing strength—it mostly increases mid-thought truncation and fallback noise. A more valid design keeps <code>maxOutputTokens</code> comfortably fixed (such as <code>4096</code>) and scales difficulty via <code>thinkingBudget</code> (or <code>thinkingLevel</code>), prompt instructions, and <code>temperature</code>.</li>
+</ul>
+<p>Every game in our main <strong>60-game round-robin (<code>thinkingBudget=1024</code>)</strong> uses <strong>all six active models at <code>hard</code> difficulty</strong> (defined above; <code>15</code> pairs × <code>2</code> Black/White swapped games = <code>60</code> games total, so every model plays exactly <code>10</code> Othello and <code>10</code> Chess games, Chess capped at <code>120</code> ply). Standard generation models run with <code>temperature=0.0</code>, <code>thinkingBudget=1024</code>, and <code>maxOutputTokens=4096</code>, with up to <code>3</code> retries on parse or legality errors. Note that <strong><code>thinkingLevel</code> (<code>low</code> / <code>medium</code> / <code>high</code> default / <code>xhigh</code>) was not explicitly set</strong> in this benchmark: the main round-robin sent <code>thinkingConfig: {&quot;thinkingBudget&quot;: 1024}</code> directly, while the earlier uncapped <code>normal @512</code> and paused <code>hard @4096</code> runs omitted <code>thinkingConfig</code> altogether and left API defaults active. All runs target <strong>Google AI Studio (<code>generativelanguage.googleapis.com/v1beta</code>)</strong>, which differs from Vertex AI / Gemini Enterprise. Per-move averages are normalized to <code>60</code> Othello moves (<code>30</code>/side) and <code>80</code> Chess ply (<code>40</code>/side) so shorter games never distort cost comparisons.</p>
+<h2 id="replay-evidence-why-a-model-actually-won-or-lost">Replay Evidence: Why a Model Actually Won or Lost</h2>
+<blockquote>
+<p><strong>Important run distinction</strong>: Our <strong>main benchmark</strong> (the 60-game round-robin with <code>thinkingBudget=1024</code> and <code>maxOutputTokens=4096</code>, <strong>Figures 9–13</strong>) recorded only <strong><code>1</code> retry and <code>0</code> fallbacks across <code>3,819</code> moves</strong>. By contrast, <strong>Figures 6, 7, and 8</strong> in this section come from an <strong>earlier, separate <code>normal</code> run</strong> (<code>maxOutputTokens=512</code>, <code>thinkingConfig</code> unset). Their high retry and fallback counts show what happens <em>without</em> a <code>thinkingBudget</code> cap and do <strong>not</strong> contradict the main benchmark.</p>
+</blockquote>
+<p>Before looking at the clean round-robin leaderboard, <strong>Figure 6</strong> and <strong>Figure 7</strong> show two real ~19-second replays from that earlier <code>normal</code>-tier run. Inspecting the actual move logs reveals why single clips can fool you.</p>
+<p><img src="https://tanaikech.github.io/image-storage/20261221a/demo_othello_d2_vs_helium.gif"
+     alt="Animated Othello replay of gemini-4-helium Black beating gemini-decision-2 White 58-6"
+     
+     loading="lazy"
+     decoding="async">
+
+<em>Figure 6: [Earlier normal, uncapped-thinking run] Othello replay (<code>p1_ba</code>, 19.2 s GIF): <code>gemini-4-helium</code> (Black) beat <code>gemini-decision-2</code> (White) <code>58–6</code> in <code>65</code> moves—but replay logs show <code>30</code> of <code>33</code> Black moves were <code>legal[0]</code> fallbacks.</em></p>
+<ul>
+<li><strong>Why <code>gemini-4-helium</code> won Figure 6 (<code>58–6</code>)</strong>: The scoreboard looks like a crushing Othello masterclass, yet the underlying <a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/replays/oth_d2n_vs_he4n_p1_ba.json">replay log</a> tells a very different story. Because <code>maxOutputTokens: 512</code> truncated thinking tokens, <code>gemini-4-helium</code> burned <code>120</code> retries and fell back to <code>legal[0]</code> on <strong><code>30</code> of its <code>33</code> moves</strong> (starting right at move 3). Because legal moves are sorted alphabetically (<code>A1</code> → <code>H8</code>), deterministic <code>legal[0]</code> accidentally handed Black top-left corners <strong><code>A1</code> (move 25)</strong> and <strong><code>A8</code> (move 29)</strong>, while 1-ply <code>d2:normal</code> failed to block them and never captured a corner until <code>H8</code> (move 60).</li>
+</ul>
+<p><img src="https://tanaikech.github.io/image-storage/20261221a/demo_chess_d2_vs_helium.gif"
+     alt="Animated Chess replay of gemini-decision-2 White checkmating gemini-4-helium Black in 49 ply"
+     
+     loading="lazy"
+     decoding="async">
+
+<em>Figure 7: [Earlier normal, uncapped-thinking run] Chess replay (<code>p1_ab</code>, 19.3 s GIF): <code>gemini-decision-2</code> (White) checkmated <code>gemini-4-helium</code> (Black) in <code>49</code> ply.</em></p>
+<ul>
+<li><strong>Why <code>gemini-decision-2</code> won Figure 7 (49-ply checkmate)</strong>: In the <a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/replays/chs_d2n_vs_he4n_p1_ab.json">Chess replay</a>, <code>gemini-4-helium</code> fell back on <strong><code>18</code> of <code>24</code> moves</strong> (<code>73</code> retries). Alphabetically sorted UCI fallback moves marched its <code>a</code>-pawn and rook down the <code>a</code>-file (<code>a6a5 → a5a4 → a4a3 → a3b2 → a8a2</code>), then walked its king toward the center (<code>e8d7 → d7c6 → c6c5 → c5b4</code>), allowing <code>gemini-decision-2</code> (<code>212.3 ms</code> median, <code>0</code> retries) to win cleanly on move 49 (<code>c3a2</code>).</li>
+</ul>
+<p><img src="https://tanaikech.github.io/image-storage/20261221a/fig5c_d2_vs_helium_series_en.png"
+     alt="Breakdown of all 8 games between d2 normal and gemini-4-helium normal showing Othello 2-2 tie and Chess 3-0-1"
+     
+     loading="lazy"
+     decoding="async">
+
+<em>Figure 8: [Earlier normal, uncapped-thinking run] Full 8-game breakdown of the earlier <code>normal @512</code> series between <code>d2</code> and <code>gemini-4-helium*</code>—showing why a single replay clip cannot represent true model strength when fallbacks fire.</em></p>
+<p><strong>Figure 8</strong> puts those two clips in context by showing all 8 games of that earlier <code>normal @512</code> matchup: Othello finished <strong><code>2–2</code></strong> (Black won every game via repeated <code>42–22</code> and <code>58–6</code> trajectories), and Chess finished <strong><code>3–0–1</code></strong> for <code>d2</code>. That artifact is exactly why we ran the clean, capped-thinking 60-game round-robin (<code>thinkingBudget=1024</code>) below.</p>
+<h2 id="clean-60-game-round-robin-results-thinkingbudget1024">Clean 60-Game Round-Robin Results (<code>thinkingBudget=1024</code>)</h2>
+<p>With <code>thinkingBudget: 1024</code> and <code>maxOutputTokens: 4096</code> enabled, our <strong>main 60-game round-robin</strong> (<a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/docs/research/hard_rr_opt1_summary.json">hard_rr_opt1_summary.json</a>) recorded <strong><code>60</code> games</strong>, <strong><code>3,819</code> API moves</strong>, <strong><code>9,288,980</code> input / <code>2,312,539</code> output tokens</strong>, only <strong><code>1</code> retry (<code>0.026%</code>)</strong>, <strong><code>0</code> fallbacks</strong>, and <strong><code>$24.02 USD</code></strong> total in <code>46</code> minutes (<code>8</code> parallel workers). Pricing uses <code>2026-12-20</code> paid-tier rates: <code>$0.10 / $0.00</code> per 1M input/output tokens for Decisions API, <code>$0.75 / $3.75</code> intro for <code>gemini-3.8-flash</code> (std <code>$1.50 / $7.50</code>), <code>$1.50 / $7.50</code> for <code>gemini-4-hydrogen</code>, <code>$3.00 / $15.00</code> for <code>gemini-4-neon</code>, and an unverified <code>$1.50 / $7.50</code> placeholder for <code>gemini-4-helium</code>.</p>
+<h3 id="head-to-head-scoreboard-figure-9">Head-to-Head Scoreboard (Figure 9)</h3>
+<p><img src="https://tanaikech.github.io/image-storage/20261221a/fig4_results_en.png"
+     alt="60-game round-robin scoreboard with thinkingBudget=1024 for Othello and Chess showing W-L-D and head-to-head results"
+     
+     loading="lazy"
+     decoding="async">
+
+<em>Figure 9: [Main 60-game round-robin, thinkingBudget=1024] Balanced 60-game round-robin scoreboard (<code>thinkingBudget=1024</code>, <code>maxOutputTokens=4096</code>). Every model played exactly 10 Othello games (left) and 10 Chess games (right) with only 1 retry across all 3,819 moves.</em></p>
+<p><strong>Figure 9</strong> displays every matchup and leaderboard record across Othello (30 games: <code>25</code> full boards, <code>2</code> double passes, <code>2</code> wipeouts, <code>1</code> draw) and Chess (30 games: <code>24</code> checkmates, <code>5</code> <code>max_ply</code> material wins, <code>1</code> <code>max_ply</code> draw).</p>
+<ul>
+<li><strong>Othello Leaderboard (10 games each; records are wins–losses–draws, e.g., <code>9–0–1</code> means 9 wins, 0 losses, 1 draw out of 10 games)</strong>: <code>gemini-4-hydrogen</code> <strong><code>8–2–0</code> (<code>0.80</code>)</strong> and <code>gemini-4-neon</code> <strong><code>8–2–0</code> (<code>0.80</code>)</strong> tied for first (splitting <code>1–1</code> head to head); <code>gemini-3.8-flash</code> placed third at <strong><code>5–4–1</code> (<code>0.55</code>)</strong>; <code>gemini-4-helium</code> followed at <strong><code>4–5–1</code> (<code>0.45</code>)</strong>; <code>gemini-decision-2</code> and <code>gemini-decision-1</code> tied at <strong><code>2–8–0</code> (<code>0.20</code>)</strong>, splitting <strong><code>1–1</code></strong> against each other and <strong><code>1–1</code></strong> each against <code>gemini-4-helium</code>.</li>
+<li><strong>Chess Leaderboard (10 games each)</strong>: <code>gemini-4-helium</code> went <strong>undefeated at <code>9–0–1</code> (<code>0.95</code>)</strong> (sweeping <code>d2</code>, <code>d1</code>, <code>f38</code>, and <code>h4</code> <code>2–0</code>, and beating <code>ne4</code> <code>1–0–1</code>); <code>gemini-4-neon</code> took second at <strong><code>7–2–1</code> (<code>0.75</code>)</strong>; <code>gemini-3.8-flash</code> placed third at <strong><code>7–3–0</code> (<code>0.70</code>)</strong> (recording the run&rsquo;s lone retry); <code>gemini-4-hydrogen</code> finished <strong><code>3–7–0</code> (<code>0.30</code>)</strong>; <code>gemini-decision-2</code> went <strong><code>2–8–0</code> (<code>0.20</code>)</strong> (splitting <code>1–1</code> with both <code>d1</code> and <code>h4</code>); <code>gemini-decision-1</code> went <strong><code>1–9–0</code> (<code>0.10</code>)</strong>.</li>
+</ul>
+<p>Notice the game-specific split: <code>gemini-4-hydrogen</code> excelled at Othello (<code>8–2–0</code>) yet struggled in Chess (<code>3–7–0</code>), whereas <code>gemini-4-helium</code> inverted that pattern—finishing <code>4–5–1</code> in Othello but undefeated (<code>9–0–1</code>) in Chess.</p>
+<h3 id="why-each-model-landed-at-its-rank">Why Each Model Landed at Its Rank</h3>
+<p>Readers naturally expect the newest or largest model to sweep every leaderboard, yet under a fixed <code>thinkingBudget=1024</code> ceiling and two distinct rule sets (Othello vs. Chess), reasoning efficiency and search style matter as much as model tier. With only <code>10</code> games per model in each game (<code>2</code> games per pair), these bullets stick strictly to measured signals rather than broad causal claims:</p>
+<ul>
+<li><strong><code>gemini-4-helium</code></strong>: Undefeated in Chess (<code>9–0–1</code>, <code>670</code> output/thinking tokens/move, <code>3.74 s</code>/move, <code>0</code> retries), sweeping <code>d2</code>, <code>d1</code>, <code>f38</code>, and <code>h4</code> <code>2–0</code>; in Othello (<code>4–5–1</code>, <code>850</code> tokens/move, <code>4.47 s</code>/move), it split <code>1–1</code> with every rival except <code>f38</code> (<code>0–1–1</code>).</li>
+<li><strong><code>gemini-4-neon</code></strong>: Co-led Othello (<code>8–2–0</code>) while spending the highest output/thinking budget (<code>1,434</code> tokens/move, <code>12.83 s</code>/move, <code>0</code> retries) and placed second in Chess (<code>7–2–1</code>, <code>761</code> tokens/move, <code>8.20 s</code>/move), losing only to <code>he4</code> (<code>0–1–1</code>) and splitting <code>1–1</code> with <code>f38</code>.</li>
+<li><strong><code>gemini-3.8-flash</code></strong>: Balanced third in both games (<code>5–4–1</code> Othello at <code>840</code> tokens/move, <code>7.44 s</code>/move; <code>7–3–0</code> Chess at just <code>468</code> tokens/move, <code>4.94 s</code>/move) at the lowest standard-model cost (<code>$0.08–$0.10</code>/game), recording the run&rsquo;s lone retry in Chess.</li>
+<li><strong><code>gemini-4-hydrogen</code></strong>: Co-led Othello (<code>8–2–0</code>, <code>983</code> tokens/move, <code>6.05 s</code>/move), sweeping <code>d2</code>, <code>d1</code>, and <code>f38</code> <code>2–0</code> and splitting <code>1–1</code> with <code>he4</code> and <code>ne4</code>; in Chess (<code>3–7–0</code>, <code>774</code> tokens/move, <code>4.93 s</code>/move), it swept <code>d1</code> <code>2–0</code> and split <code>1–1</code> with <code>d2</code> while dropping <code>0–2</code> to <code>f38</code>, <code>he4</code>, and <code>ne4</code>.</li>
+<li><strong><code>gemini-decision-2</code></strong>: Finished <code>2–8–0</code> in both games with <code>0</code> output/thinking tokens, <code>0</code> retries, and sub-second speed (<code>0.48 s</code>/move Othello, <code>0.58 s</code>/move Chess), splitting <code>1–1</code> with <code>d1</code> in both games, <code>1–1</code> with <code>he4</code> in Othello, and <code>1–1</code> with <code>h4</code> in Chess.</li>
+<li><strong><code>gemini-decision-1</code></strong>: Finished <code>2–8–0</code> in Othello (<code>0.72 s</code>/move, splitting <code>1–1</code> with <code>d2</code> and <code>he4</code>) and <code>1–9–0</code> in Chess (<code>0.82 s</code>/move, splitting <code>1–1</code> with <code>d2</code>), also with <code>0</code> output/thinking tokens and <code>0</code> retries.</li>
+</ul>
+<h3 id="does-gemini-4-helium-actually-outperform-gemini-4-neon">Does <code>gemini-4-helium</code> Actually Outperform <code>gemini-4-neon</code>?</h3>
+<ul>
+<li><strong>Split by game</strong>: Othello favored <code>gemini-4-neon</code> (<code>8–2–0</code> vs. <code>4–5–1</code>; head-to-head <code>1–1</code>), while Chess favored <code>gemini-4-helium</code> (<code>9–0–1</code> vs. <code>7–2–1</code>; head-to-head <code>1–0–1</code>).</li>
+<li><strong>Thinking-budget constraint</strong>: The main <code>hard</code> round-robin capped reasoning at <code>thinkingBudget=1024</code> without explicitly setting <code>thinkingLevel</code>; in our midgame probe (<a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/docs/research/hard_rr_opt1_probe.json">hard_rr_opt1_probe.json</a>), <code>gemini-4-neon</code> used <code>1,168</code> thinking tokens versus <code>723</code> for <code>gemini-4-helium</code>, suggesting deeper-thinking models may be more constrained by a <code>1,024</code>-token ceiling.</li>
+<li><strong>Small sample size</strong>: Direct head-to-head is only <code>2</code> Othello plus <code>2</code> Chess games (<code>4</code> games total), too small to declare a general ranking across tasks or at higher reasoning budgets/<code>thinkingLevel</code> settings.</li>
+</ul>
+<p>Treat this result as a snapshot under <code>thinkingBudget=1024</code> where <code>gemini-4-helium</code> was notably fast (<code>3.74 s</code>/move) and consistent in Chess, rather than a universal verdict over <code>gemini-4-neon</code>.</p>
+<ul>
+<li><strong>What changes if models think all the way to the endgame</strong>: In Othello endgames (roughly <code>10–15</code> empty squares), reading to the final disc count rewards sustained calculation, where deeper-thinking models like <code>gemini-4-neon</code> have more headroom to improve. In Chess, however, wide branching factors cause combinatorial explosion; reading many lines in text alone risks a single hallucinated piece position invalidating the whole line.</li>
+<li><strong>Practical limit of uncapped thinking</strong>: As our paused <code>hard @4096</code> run showed, more thinking tokens can turn into unproductive loops, runaway latency/cost, and mid-thought truncation. A rigorous full-power comparison needs a generous fixed cap (such as <code>thinkingBudget: 4096–8192</code> with <code>maxOutputTokens: 16384</code>) and larger sample sizes rather than uncapped calls.</li>
+<li><strong>Takeaway for game developers</strong>: To build a stronger, faster, and cheaper game AI, avoid forcing an LLM to search to checkmate alone. Keep <strong>deep search (alpha-beta or Monte Carlo tree search) in deterministic code</strong>, and use a <strong>zero-output-token API like Decisions API purely for fast batched leaf evaluation</strong>.</li>
+</ul>
+<h3 id="per-move-latency-and-normalized-game-cost-figures-10-and-11">Per-Move Latency and Normalized Game Cost (Figures 10 and 11)</h3>
+<p><img src="https://tanaikech.github.io/image-storage/20261221a/fig6_latency_en.png"
+     alt="Log-scale horizontal bar graph showing mean latency, median latency, and USD cost per move with thinkingBudget=1024"
+     
+     loading="lazy"
+     decoding="async">
+
+<em>Figure 10: [Main 60-game round-robin, thinkingBudget=1024] Per-move latency (mean, with median in parentheses) and USD cost per move across Othello (left) and Chess (right) on a log scale.</em></p>
+<p><strong>Figure 10</strong> compares mean latency (with median in parentheses) and cost per move for every model in both games.</p>
+<p><img src="https://tanaikech.github.io/image-storage/20261221a/fig6b_game_cost_en.png"
+     alt="Log-scale horizontal bar chart comparing normalized cost per game in USD across all six models with thinkingBudget=1024"
+     
+     loading="lazy"
+     decoding="async">
+
+<em>Figure 11: [Main 60-game round-robin, thinkingBudget=1024] Average normalized cost per game side (30 Othello moves / 40 Chess ply) in USD from the clean 60-game round-robin.</em></p>
+<p><strong>Figure 11</strong> scales those figures to a full normalized game side (<code>30</code> Othello moves / <code>40</code> Chess ply).</p>
+<ul>
+<li><strong>Decisions API (<code>0.48–0.82 s/move</code>)</strong>: In Othello, <code>d2</code> averaged <strong><code>0.48 s</code></strong> (median <code>0.47 s</code>, norm <strong><code>$0.0233</code>/game</strong>) and <code>d1</code> averaged <strong><code>0.72 s</code></strong> (median <code>0.72 s</code>, norm <strong><code>$0.0220</code>/game</strong>). In Chess, <code>d2</code> averaged <strong><code>0.58 s</code></strong> (norm <strong><code>$0.0390</code>/game</strong>) and <code>d1</code> averaged <strong><code>0.82 s</code></strong> (norm <strong><code>$0.0346</code>/game</strong>). All <code>0</code> retries, <code>0</code> fallbacks, <code>0</code> output tokens.</li>
+<li><strong>Standard generation (<code>3.74–12.83 s/move</code>)</strong>: Fastest standard model <code>gemini-4-helium</code> averaged <strong><code>4.47 s</code></strong> in Othello (norm <strong><code>$0.2052</code>/game</strong>) and <strong><code>3.74 s</code></strong> in Chess (norm <strong><code>$0.2312</code>/game</strong>)—still <strong>6.5–9.3× slower</strong> and <strong>5.9–8.8× pricier</strong> than <code>d2</code>. <code>gemini-4-neon</code> peaked at <strong><code>12.83 s</code></strong> in Othello (norm <strong><code>$0.6729</code>/game</strong>) and <strong><code>8.20 s</code></strong> in Chess (norm <strong><code>$0.5149</code>/game</strong>)—<strong>14–27× slower</strong> and <strong>13–29× pricier</strong> than <code>d2</code>.</li>
+</ul>
+<h3 id="positioning-map-othello-vs-chess-separately-figure-12">Positioning Map: Othello vs. Chess Separately (Figure 12)</h3>
+<p><img src="https://tanaikech.github.io/image-storage/20261221a/fig7_positioning_en.png"
+     alt="Two-panel positioning map separating Othello and Chess showing score rate vs mean latency and USD cost per move"
+     
+     loading="lazy"
+     decoding="async">
+
+<em>Figure 12: [Main 60-game round-robin, thinkingBudget=1024] Separate Othello (left) and Chess (right) positioning maps from the clean 60-game round-robin (10 games per model each; empirical score rate, NOT round-robin Elo).</em></p>
+<p>Because Othello and Chess produced sharply different winners, <strong>Figure 12</strong> separates them into two side-by-side panels—plotting <strong>observed score rate</strong> (out of 10 games, non-Elo) against <strong>mean latency per move</strong> with bubble size showing cost per move. Reading <strong>Figure 12</strong> reveals clear role separation:</p>
+<ul>
+<li><strong>Best Chess value</strong>: <code>gemini-4-helium</code> (<code>9–0–1</code>, <code>3.74 s/move</code>, <code>$0.2312</code>/game) dominated Chess faster than every other standard model.</li>
+<li><strong>Best Othello strength vs. cost</strong>: <code>gemini-4-hydrogen</code> (<code>8–2–0</code>, <code>6.05 s/move</code>, <code>$0.2350</code>/game) matched <code>gemini-4-neon</code> (<code>8–2–0</code>, <code>12.83 s/move</code>, <code>$0.6729</code>/game) at less than half the latency and roughly one-third the cost.</li>
+<li><strong>Best low-latency / low-cost tier</strong>: <code>gemini-decision-2</code> (<code>0.48–0.58 s/move</code>, <code>$0.0233–$0.0390</code>/game, <code>0</code> retries) and <code>gemini-decision-1</code> (<code>0.72–0.82 s/move</code>, <code>$0.0220–$0.0346</code>/game, <code>0</code> retries) trade raw playing strength for sub-second speed and predictable, zero-retry execution.</li>
+<li><strong>Performance of <code>d2</code> vs. <code>d1</code></strong>: In the clean <code>hard</code> round-robin, <code>d2</code> and <code>d1</code> tied <strong><code>1–1</code></strong> head to head in both games and finished nearly level on total score (<code>d2</code>: <code>2–8</code> in both; <code>d1</code>: <code>2–8</code> Othello, <code>1–9</code> Chess), while <code>d2</code> ran <strong>29–33% faster</strong> (<code>0.48 s</code> vs. <code>0.72 s</code> Othello; <code>0.58 s</code> vs. <code>0.82 s</code> Chess) at nearly identical input-token cost (<code>$0.022–$0.039</code>/game), confirming <code>d2</code> as the faster drop-in successor.</li>
+</ul>
+<h2 id="developer-case-study-why-raising-maxoutputtokens-alone-fails">Developer Case Study: Why Raising <code>maxOutputTokens</code> Alone Fails</h2>
+<p>Our clean <code>hard</code> round-robin leaderboard (<code>thinkingBudget=1024</code>) did not happen on the first try. Earlier, we ran two uncapped-thinking experiments—and preserved their logs as evidence of a costly production trap:</p>
+<ul>
+<li><strong>Run 1 (<code>normal</code>, <code>maxOutputTokens=512</code>, no <code>thinkingBudget</code>, 60 games)</strong>: Full summary in <a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/docs/research/benchmark_summary.json">benchmark_summary.json</a> (<code>$21.78 USD</code>). Reasoning models truncated mid-thought, driving <code>1,436</code> retries / <code>348</code> fallbacks (<code>h4</code>), <code>1,419</code> / <code>350</code> (<code>he4</code>), and <code>819</code> / <code>196</code> (<code>ne4</code>). That flipped the apparent scoreboard upside down: <code>d2:normal</code> beat <code>4-neon*</code> <code>8–0</code> and <code>4-hydrogen*</code> <code>6–2</code>, purely because fallbacks broke the opponents!</li>
+<li><strong>Run 2 (<code>hard</code>, <code>maxOutputTokens=4096</code>, no <code>thinkingBudget</code>, paused at 11/60 games)</strong>: After opening probes (<a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/docs/research/hard_rr_probe.json">hard_rr_probe.json</a>) finished cleanly in <code>150–282</code> thinking tokens, we tried raising <code>maxOutputTokens</code> from <code>512</code> to <code>4096</code>. On <strong>midgame positions</strong>, <code>gemini-4-hydrogen</code>, <code>gemini-4-helium</code>, and <code>gemini-4-neon</code> <strong>still truncated at <code>4,096</code> tokens</strong>. Each failed move retried <code>4×</code> (<code>16,384</code> output tokens/move!), burning <strong><code>$2.35–$3.54</code> per single game</strong> and <strong><code>$14.78 USD</code> across just 11 games</strong> (<code>385</code> retries, <code>90</code> fallbacks)—putting 60 games on pace for <code>$220–$320 USD</code> before we triggered a safety pause.</li>
+<li><strong>Run 3 (<code>hard</code> with <code>thinkingBudget=1024</code> + <code>maxOutputTokens=4096</code>, 60 games)</strong>: Setting an explicit <code>thinkingBudget</code> bounded internal reasoning while leaving plenty of room for the JSON answer. Retries dropped from <strong><code>385</code> (in 11 games) to <code>1</code> (in 60 games)</strong>, fallbacks dropped from <strong><code>90</code> to <code>0</code></strong>, and the full 60-game run finished for <strong><code>$24.02 USD</code></strong>.</li>
+</ul>
+<p><strong>Lesson</strong>: When pairing reasoning models with strict JSON output, <strong>never leave <code>thinkingBudget</code> uncapped</strong>—raising <code>maxOutputTokens</code> alone just makes each truncated retry loop 8× more expensive.</p>
+<h2 id="prompt-fairness-decisions-api-vs-standard-generation">Prompt Fairness: Decisions API vs. Standard Generation</h2>
+<p>Can a zero-output-token model be compared fairly against a token-generating model? Looking directly at the exact prompts recorded in <a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/docs/research/hard_rr_opt1_summary.json">hard_rr_opt1_summary.json</a> highlights four structural asymmetries developers should weigh:</p>
+<ul>
+<li><strong>Tactical prompt hints</strong>: Standard <code>generateContent</code> (<code>hard</code>) receives <code>&quot;Calculate opponent replies, endgame parity, and tactical threats carefully.&quot;</code> plus a <code>1,024</code>-token private scratchpad (<code>thinkingBudget</code>). Decisions API gets a shorter template (<code>&quot;Choose the single strongest legal move&quot;</code> in step 1, and a 7-level positional rubric in step 2) with zero scratchpad tokens.</li>
+<li><strong>Constrained choice vs. free-form JSON</strong>: Decisions API can never emit an illegal move or broken JSON (<code>0</code> retries across all runs). Standard models must spell valid coordinates or UCI strings correctly, which creates retry risk unless <code>thinkingBudget</code> and <code>maxOutputTokens</code> are properly paired.</li>
+<li><strong>Search structure</strong>: Decisions API <code>hard</code> approximates lookahead externally in Python (2-ply beam <code>6 × 6</code> batched <code>score</code> + minimax), while standard models perform implicit multi-step reasoning inside their thinking tokens.</li>
+<li><strong>Cost structure</strong>: Decisions API bills <strong>only input tokens</strong> (<code>$0.10 / 1M</code>), so scaling <code>hard</code> lookahead increases input tokens (<code>1.8M–2.6M</code> per 10 games) while keeping output cost <code>$0</code>. Standard generation bills expensive output/thinking tokens (<code>$3.75–$15.00 / 1M</code>).</li>
+</ul>
+<h2 id="key-findings-and-six-practical-takeaways">Key Findings and Six Practical Takeaways</h2>
+<p><img src="https://tanaikech.github.io/image-storage/20261221a/fig8_six_discoveries_en.png"
+     alt="Six illustrated cards summarizing key discoveries from the 60-game round-robin and uncapped case study"
+     
+     loading="lazy"
+     decoding="async">
+
+<em>Figure 13: Visual recap of the 6 practical takeaways across the clean 60-game round-robin (<code>thinkingBudget=1024</code>) and earlier uncapped-thinking case study (records formatted as wins–losses–draws; e.g., 9–0–1 means 9 wins, 0 losses, 1 draw out of 10 games).</em></p>
+<p><strong>Figure 13</strong> distills all six takeaways—including the uncapped-thinking case study and <code>d2</code>/<code>d1</code> results:</p>
+<ul>
+<li><strong>Helium undefeated in Chess</strong>: <code>gemini-4-helium</code> went undefeated (<code>9–0–1</code>, <code>3.74 s/move</code>, <code>$0.2312</code>/game), sweeping <code>d2</code>, <code>d1</code>, <code>f38</code>, and <code>h4</code> <code>2–0</code>.</li>
+<li><strong>Hydrogen and Neon co-lead Othello</strong>: <code>gemini-4-hydrogen</code> (<code>6.05 s/move</code>, <code>$0.2350</code>/game) and <code>gemini-4-neon</code> (<code>12.83 s/move</code>, <code>$0.6729</code>/game) tied atop Othello at <code>8–2–0</code> each.</li>
+<li><strong>Decisions API speed and cost advantage</strong>: <code>d2</code> and <code>d1</code> ran <code>0.48–0.82 s/move</code> with <code>0</code> retries, <code>0</code> fallbacks, and <code>0</code> output tokens (<code>$0.022–$0.039</code>/game)—ideal for real-time interactive tools.</li>
+<li><strong><code>gemini-3.8-flash</code> value sweet spot</strong>: Strong balanced records (<code>5–4–1</code> Othello, <code>7–3–0</code> Chess) at just <code>$0.08–$0.10</code> per normalized game side (intro pricing).</li>
+<li><strong>Mandatory <code>thinkingBudget</code> cap</strong>: Raising <code>maxOutputTokens</code> from <code>512</code> to <code>4096</code> alone burned <code>$14.78</code> in <code>11</code> paused games (<code>$2.35–$3.54</code>/game); adding <code>thinkingBudget=1024</code> slashed retries from <code>385</code> to <code>1</code> and fallbacks to <code>0</code>.</li>
+<li><strong><code>d2:hard</code> vs. <code>d1:hard</code> tied <code>1–1</code> in both games</strong>: Head-to-head results were level in Othello and Chess, while <code>d2</code> ran <code>29–33%</code> faster (<code>0.48 s</code> vs. <code>0.72 s</code> Othello; <code>0.58 s</code> vs. <code>0.82 s</code> Chess) at nearly identical input cost.</li>
+</ul>
+<h2 id="installation-and-how-to-play">Installation and How to Play</h2>
+<p>All code, replays, demo videos, and reports live in the <a href="https://github.com/tanaikech/gemini-decisions-board-arena">gemini-decisions-board-arena repository</a> (see the <a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/README.md">README</a> for setup details).</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>git clone https://github.com/tanaikech/gemini-decisions-board-arena.git <span style="color:#f92672">&amp;&amp;</span> cd gemini-decisions-board-arena
+</span></span><span style="display:flex;"><span>python3 -m venv .venv
+</span></span><span style="display:flex;"><span>source .venv/bin/activate
+</span></span><span style="display:flex;"><span>pip install -r requirements.txt
+</span></span><span style="display:flex;"><span>export GEMINI_API_KEY<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;YOUR_API_KEY&#34;</span>
+</span></span></code></pre></div><ul>
+<li><strong>Launch the EN/JA Web UI (including Human vs. AI)</strong>: Run <code>uvicorn src.web.app:app --reload</code> and open <code>http://127.0.0.1:8000</code>. Select <strong><code>Human</code> for either side to play Human vs. AI</strong> (as well as Human vs. Human or AI vs. AI) with legal-move highlighting. The dropdown includes <code>Human</code>, all 6 curated active models, <strong>plus a manual Custom Model ID input</strong> for testing future releases. <code>Difficulty</code> disables automatically when <code>Human</code> is selected, and Othello includes a <code>PASS</code> button when forced.</li>
+<li><strong>Replay mode and demo videos</strong>: Preview the <a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/replays/exports/demo_othello_10s.mp4">10-second Othello demo MP4</a> and <a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/replays/exports/demo_chess_10s.mp4">10-second Chess demo MP4</a>, or install <code>ffmpeg</code> to export your own MP4/GIF clips.</li>
+<li><strong>Run CLI benchmarks</strong>: Execute <a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/scripts/run_hard_rr_opt1.py">run_hard_rr_opt1.py</a> or <a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/scripts/run_benchmark.py">run_benchmark.py</a> with <code>--resume</code> checkpointing, and inspect the <a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/docs/research/hard_rr_opt1_summary.json"><code>hard</code> round-robin summary JSON</a> and <a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/docs/research/api_usage_cost_report.md">API usage and cost report</a>.</li>
+</ul>
+<p><img src="https://tanaikech.github.io/image-storage/20261221a/ui_othello_midgame_en.png"
+     alt="Live English Web UI showing an Othello mid-game replay between gemini-decision-2 (hard) and gemini-4-helium (hard) at move 41 of 61 with move B7 highlighted and telemetry sidebar"
+     
+     loading="lazy"
+     decoding="async">
+
+<em>Figure 14: Live Web UI Othello mid-game replay (<code>opt1_oth_d2_vs_he4_ab.json</code>, move 41/61, <code>B7</code> highlighted): <code>gemini-decision-2 (hard)</code> (Black) vs. <code>gemini-4-helium (hard)</code> (White), count 17–28, confidence <code>20.9%</code>, latency <code>451 ms</code>, <code>10,626</code> tokens, <code>0</code> retries.</em></p>
+<p><strong>Figure 14</strong> shows the live English Web UI stepping through a real Othello mid-game position from the main round-robin (<code>opt1_oth_d2_vs_he4_ab.json</code>, move <code>41/61</code>, <code>B7</code>). With Black trailing <code>17 : 28</code>, the right-hand telemetry panel exposes <code>gemini-decision-2</code>&rsquo;s top-6 probability distribution (<code>B7</code> <code>20.9%</code>, <code>E7</code> <code>20.6%</code>, <code>C7</code> <code>18.6%</code>, <code>G4</code> <code>17.2%</code>, <code>A7</code> <code>13.5%</code>, <code>H5</code> <code>9.2%</code>) alongside <code>451 ms</code> latency, <code>10,626</code> input tokens, and <code>0</code> retries.</p>
+<p><img src="https://tanaikech.github.io/image-storage/20261221a/ui_chess_midgame_en.png"
+     alt="Live English Web UI showing a Chess mid-game replay between gemini-decision-2 (hard) and gemini-4-helium (hard) at ply 25 of 62 with move g3f4 highlighted and telemetry sidebar"
+     
+     loading="lazy"
+     decoding="async">
+
+<em>Figure 15: Live Web UI Chess mid-game replay (<code>opt1_chs_d2_vs_he4_ab.json</code>, ply 25/62, <code>g3f4</code> highlighted): <code>gemini-decision-2 (hard)</code> (White) vs. <code>gemini-4-helium (hard)</code> (Black), piece count 15–14, confidence <code>42.0%</code>, latency <code>516 ms</code>, <code>10,425</code> tokens, <code>0</code> retries.</em></p>
+<p><strong>Figure 15</strong> captures the same live Web UI inspecting a Chess mid-game replay (<code>opt1_chs_d2_vs_he4_ab.json</code>, ply <code>25/62</code>, <code>g3f4</code>). With material nearly even (<code>White 15 : 14 Black</code>), the sidebar renders the full candidate ranking (<code>g3f4</code> <code>42.0%</code>, <code>e3d2</code> <code>25.6%</code>, <code>e3f4</code> <code>10.3%</code>, <code>e3d4</code> <code>7.9%</code>, <code>d1d2</code> <code>7.4%</code>, <code>f3h4</code> <code>6.9%</code>) together with <code>42.0%</code> confidence, <code>516 ms</code> latency, <code>10,425</code> input tokens, and <code>0</code> retries.</p>
+<h2 id="total-development-api-cost-reference">Total Development API Cost (Reference)</h2>
+<p>Estimated Gemini API spend across all benchmark runs and probes (full breakdown in the <a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/docs/research/api_usage_cost_report.md">API usage and cost report</a>):</p>
+<ul>
+<li><strong>Phases 1–5 (<code>normal @512</code>, 60 games + smoke/probes/warmup)</strong>: <strong><code>$21.80 USD</code></strong> (<code>$21.78</code> benchmark alone).</li>
+<li><strong>Phase 6 pre-flight and <code>thinkingBudget=1024</code> midgame probes</strong> (<code>10</code> calls total): <strong><code>$0.04 USD</code></strong>.</li>
+<li><strong>Phase 6 paused uncapped <code>hard @4096</code> (<code>11</code> games)</strong>: <strong><code>$14.78 USD</code></strong> (<code>385</code> retries, <code>90</code> fallbacks).</li>
+<li><strong>Phase 6 clean round-robin (<code>thinkingBudget=1024</code>, <code>60</code> games)</strong>: <strong><code>$24.02 USD</code></strong> (<code>1</code> retry, <code>0</code> fallbacks; <code>d2</code> <code>$0.45</code>, <code>d1</code> <code>$0.37</code>, <code>f38</code> <code>$1.90</code>, <code>he4</code> <code>$4.00</code> placeholder, <code>h4</code> <code>$5.11</code>, <code>ne4</code> <code>$12.19</code>).</li>
+<li><strong>Combined project total</strong>: <strong><code>$60.63 USD</code></strong> (metadata probes: <code>2</code> calls, <code>$0.00</code>; <code>gemini-4-helium</code> uses an unverified <code>$1.50/$7.50</code> placeholder).</li>
+</ul>
+<h2 id="summary">Summary</h2>
+<ul>
+<li><strong>Decisions API viability and model choice</strong>: <code>gemini-decision-2</code> (<code>0.48–0.58 s/move</code>, <code>$0.023–$0.039</code>/game, <code>0</code> retries) works as a low-latency, low-cost game AI and runs <code>29–33%</code> faster than <code>gemini-decision-1</code>. For stronger play, <code>gemini-4-helium</code> (undefeated in Chess) and <code>gemini-4-hydrogen</code> (co-leader in Othello) stand out, while <code>gemini-3.8-flash</code> offers balanced value.</li>
+<li><strong>Pair <code>maxOutputTokens</code> with <code>thinkingBudget</code></strong>: On reasoning models, varying <code>maxOutputTokens</code> alone fails to scale difficulty smoothly and causes mid-thought truncation retries. Keeping generous output headroom (<code>maxOutputTokens: 4096</code>) alongside <code>thinkingBudget: 1024</code> (or <code>thinkingLevel</code>) reduced retries from <code>385</code> (in <code>11</code> games) to <code>1</code> (in <code>60</code> games).</li>
+<li><strong>Split responsibilities and audit replay logs</strong>: Keep rules and deep search (such as alpha-beta search) in deterministic code, letting the API focus on move choice or leaf evaluation. Always inspect replay logs too, because automatic fallback moves (program-selected legal substitutes after repeated failures) can distort apparent winners.</li>
+</ul>
+<h2 id="point-in-time-scope-and-ongoing-re-verification">Point-in-Time Scope and Ongoing Re-Verification</h2>
+<p>The main 60-game round-robin (<code>thinkingBudget=1024</code>) results reflect live tests executed on <strong>2026-12-20</strong> (earlier <code>normal @512</code> runs on <strong>2026-12-19</strong>) against the <strong>Google AI Studio (<code>generativelanguage.googleapis.com/v1beta</code>)</strong> endpoint. Because <code>thinkingBudget=1024</code> caps reasoning depth and each pair played only 2 games (<code>gemini-4-helium</code> vs. <code>gemini-4-neon</code>: Othello <code>1–1</code>, Chess <code>1–0–1</code>), the Chess win rate does not establish that <code>gemini-4-helium</code> generally outperforms <code>gemini-4-neon</code> across tasks or at higher reasoning budgets/<code>thinkingLevel</code> settings. Gemini model behavior, latency, preview status, and pricing evolve over time; <code>gemini-4-helium</code> uses an unverified <code>$1.50 / $7.50</code> placeholder pending official publication, and <code>gemini-3.8-flash</code> uses intro <code>$0.75 / $3.75</code> rates (standard <code>$1.50 / $7.50</code>). Check the official <a href="https://ai.google.dev/gemini-api/docs/pricing">Gemini Developer API pricing documentation</a> for current rates. This codebase is a community benchmark repository, not an official Google product, and is designed to be re-run cleanly as newer models arrive.</p>
+
+  
+  <h4><i class="fas fa-share-alt" aria-hidden="true"></i>&nbsp;Share!</h4>
+<ul class="share-buttons">
+	<li><a href="https://www.facebook.com/sharer/sharer.php?u=https%3a%2f%2ftanaikech.github.io%2f2026%2f12%2f21%2fbenchmarking-gemini-decisions-api-on-othello-and-chess-against-token-generation%2f" target="_blank" title="Share on Facebook"><i class="fab fa-facebook" aria-hidden="true"></i><span class="sr-only">Share on Facebook</span></a>
+	</li>&nbsp;&nbsp;&nbsp;
+	<li><a href="https://twitter.com/intent/tweet?source=https%3a%2f%2ftanaikech.github.io%2f2026%2f12%2f21%2fbenchmarking-gemini-decisions-api-on-othello-and-chess-against-token-generation%2f" target="_blank" title="Tweet"><i class="fab fa-twitter" aria-hidden="true"></i><span class="sr-only">Tweet</span></a>
+	</li>&nbsp;&nbsp;&nbsp;
+	<li><a href="https://plus.google.com/share?url=https%3a%2f%2ftanaikech.github.io%2f2026%2f12%2f21%2fbenchmarking-gemini-decisions-api-on-othello-and-chess-against-token-generation%2f" target="_blank" title="Share on Google+"><i class="fab fa-google-plus" aria-hidden="true"></i><span class="sr-only">Share on Google+</span></a>
+	</li>&nbsp;&nbsp;&nbsp;
+	<li><a href="http://www.tumblr.com/share?v=3&u=https%3a%2f%2ftanaikech.github.io%2f2026%2f12%2f21%2fbenchmarking-gemini-decisions-api-on-othello-and-chess-against-token-generation%2f" target="_blank" title="Post to Tumblr"><i class="fab fa-tumblr" aria-hidden="true"></i><span class="sr-only">Post to Tumblr</span></a>
+	</li>&nbsp;&nbsp;&nbsp;
+	<li><a href="http://pinterest.com/pin/create/button/?url=https%3a%2f%2ftanaikech.github.io%2f2026%2f12%2f21%2fbenchmarking-gemini-decisions-api-on-othello-and-chess-against-token-generation%2f" target="_blank" title="Pin it"><i class="fab fa-pinterest-p" aria-hidden="true"></i><span class="sr-only">Pin it</span></a>
+	</li>&nbsp;&nbsp;&nbsp;
+	<li><a href="http://www.reddit.com/submit?url=https%3a%2f%2ftanaikech.github.io%2f2026%2f12%2f21%2fbenchmarking-gemini-decisions-api-on-othello-and-chess-against-token-generation%2f" target="_blank" title="Submit to Reddit"><i class="fab fa-reddit-alien" aria-hidden="true"></i><span class="sr-only">Submit to Reddit</span></a>
+	</li>
+</ul>
+
+
+<style>
+	ul.share-buttons{
+	  list-style: none;
+	  padding: 0;
+	}
+
+	ul.share-buttons li{
+	  display: inline;
+	}
+
+	ul.share-buttons .sr-only{
+	  position: absolute;
+	  clip: rect(1px 1px 1px 1px);
+	  clip: rect(1px, 1px, 1px, 1px);
+	  padding: 0;
+	  border: 0;
+	  height: 1px;
+	  width: 1px;
+	  overflow: hidden;
+	}
+</style>
+
+
+  
+<nav class="prev-next-posts">
+  <div class="prev-post">
+    
+      <span class="nav-label">Previous Article</span>
+      <a href="https://tanaikech.github.io/2026/12/18/benchmarking-gemini-decision-2-vs.-decision-1/">Benchmarking Gemini Decision 2 vs. Decision 1</a>
+    
+  </div>
+  <div class="next-post">
+    
+  </div>
+</nav>
+
+<style>
+.prev-next-posts {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border-color);
+  gap: 2rem;
+}
+.prev-post, .next-post {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.next-post {
+  text-align: right;
+}
+.nav-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+.prev-next-posts a {
+  font-weight: 600;
+  font-size: 1.1rem;
+  text-decoration: none;
+}
+@media (max-width: 600px) {
+  .prev-next-posts { flex-direction: column; text-align: left; }
+  .next-post { text-align: left; }
+}
+</style>
+
+
+  
+  
+  
+  
+
+  
+
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-content">
+      <div class="footer-social"><a href="https://twitter.com/tanaikech" target="_blank" rel="me" title="twitter">
+                  <i class="fab fa-x-twitter"></i>
+                </a><a href="https://github.com/tanaikech" target="_blank" rel="me" title="github">
+                  <i class="fab fa-github"></i>
+                </a><a href="https://linkedin.com/in/tanaike" target="_blank" rel="me" title="linkedin">
+                  <i class="fab fa-linkedin"></i>
+                </a><a href="https://www.youtube.com/@tanaike" target="_blank" rel="me" title="youtube">
+                  <i class="fab fa-youtube"></i>
+                </a><a href="https://medium.com/@tanaike" target="_blank" rel="me" title="medium">
+                  <i class="fab fa-medium"></i>
+                </a><a href="https://stackoverflow.com/users/7108653" target="_blank" rel="me" title="stackoverflow">
+                  <i class="fab fa-stack-overflow"></i>
+                </a><a href="https://zenn.dev/tanaike" target="_blank" rel="me" title="zenn">
+                  <i class="fas fa-edit"></i>
+                </a><a href="https://dev.to/tanaike" target="_blank" rel="me" title="devto">
+                  <i class="fab fa-dev"></i>
+                </a><a href="https://devpost.com/tanaike" target="_blank" rel="me" title="devpost">
+                  <i class="fas fa-terminal"></i>
+                </a><a href="https://orcid.org/0009-0004-2510-1163" target="_blank" rel="me" title="orcid">
+                  <i class="fab fa-orcid"></i>
+                </a>
+      </div>
+      
+      <p class="copyright">
+        &copy; 2026 tanaike - Google Apps Script, Gemini API, and Developer Tips. Built with <a href="https://gohugo.io" target="_blank">Hugo</a>.
+      </p>
+    </div>
+  </footer>
+
+  <script src="https://tanaikech.github.io/js/eclipse.js"></script>
+
+  
+  
+
+  
+  
+
+  
+
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-J3Z6T50WL5"></script>
+<script>
+  
+  if (window.location.hostname != "localhost") {
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-J3Z6T50WL5');
+  }
+</script>
+
+
+
+  
+
+  
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" crossorigin="anonymous">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" crossorigin="anonymous"
+      onload="renderMathInElement(document.body, {
+        delimiters: [
+          {left: '$$', right: '$$', display: true},
+          {left: '\\[', right: '\\]', display: true},
+          {left: '\\begin{equation}', right: '\\end{equation}', display: true},
+          {left: '\\begin{align}', right: '\\end{align}', display: true},
+          {left: '\\begin{alignat}', right: '\\end{alignat}', display: true},
+          {left: '\\begin{gather}', right: '\\end{gather}', display: true},
+          {left: '\\begin{CD}', right: '\\end{CD}', display: true},
+          {left: '$', right: '$', display: false},
+          {left: '\\(', right: '\\)', display: false}
+        ],
+        throwOnError: false,
+        ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      });"></script>
+
+</body>
+</html>
+
