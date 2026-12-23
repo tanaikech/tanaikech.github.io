@@ -207,40 +207,15 @@
       <div class="post-meta">
         <i class="far fa-calendar-alt"></i> December 23, 2026
       </div>
-      <h2><a href="https://tanaikech.github.io/2026/12/23/replace-your_apps_script_project_id-with-your-spreadsheets-script-id/">Replace YOUR_APPS_SCRIPT_PROJECT_ID with your spreadsheet&#39;s Script ID</a></h2>
+      <h2><a href="https://tanaikech.github.io/2026/12/23/othello-on-google-sheets-powered-by-gemini-decisions-api-and-google-apps-script/">Othello on Google Sheets: Powered by Gemini Decisions API and Google Apps Script</a></h2>
       <div class="post-summary">
         
           <p><a href="https://gist.github.com/tanaikech/725eacb564484242a47b8788970582c1">Gists</a></p>
-<p>clasp push</p>
-<pre tabindex="0"><code>
-After running `clasp push`, reload your Google Sheet so the **Othello Arena** menu appears in the top toolbar.
-
-### API Key, Installable Trigger, and Menu Actions
-
-- **Save `GEMINI_API_KEY` securely**: Click **Othello Arena → Set GEMINI_API_KEY**, paste your Google AI Studio API key, and click **OK**. Run **Othello Arena → Test Decisions API Connection** to verify connectivity, latency, and input token count via `DecisionsPlayer.testConnection(modelId)`.
-- **Build the sheet and authorize the trigger**: Click **Othello Arena → Setup / Reset Game Sheet** to generate the `Othello` tab, then click **Othello Arena → Install Edit Trigger** and approve the three minimal OAuth scopes.
-- **Play a game**: Type `x` (or `X`, `1`, `●`, `○`) into any cell marked with `・`. Your disc appears instantly, followed by the AI&#39;s reply and updated `SPARKLINE` probabilities.
-- **Full `Othello Arena` menu reference**: The menu includes **Setup / Reset Game Sheet**, **New Game**, **Install Edit Trigger**, **Remove Edit Trigger**, **Set GEMINI_API_KEY**, **Test Decisions API Connection**, and **Play One AI Move (Debug)** (helpful for stepping a paused demo).
-
-### Automated Verification Without Opening a Browser
-
-The folder also ships with a standalone Node.js `vm` verification suite at [for_google_apps_script/tests/verify_gas.js](https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/for_google_apps_script/tests/verify_gas.js). It mocks standard Apps Script services to verify V8 global-scope compatibility across all 5 `.gs` files, `OthelloEngine.gs` parity with [othello.py](https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/src/engine/othello.py), and exact Decisions API / `generateContent` endpoints and schemas (including the 7-string `SCORE_RUBRIC` and paired `thinkingBudget: 1024 + maxOutputTokens: 4096`). It also tests `HybridPlayer` routing (`Δp &lt; 0.15`), stale `M3` `DataValidation` cleanup, `Continue AI` (`O6`) pause/resume, bidirectional `M4`/`M5` ↔ `M3` auto-sync, `SPARKLINE` formulas, `SpreadsheetApp.flush()` ordering, `LockService` release on errors, and zero leaked secrets or local paths. Running `node for_google_apps_script/tests/verify_gas.js` passed **37/37 checks (exit code 0)**.
-
-## Summary
-
-In just 6 Google Apps Script files, you get a zero-server Othello arena inside Google Sheets combining the Gemini Decisions API, reasoning models, and a confidence-gated hybrid router.
-
-- **Zero-server modular architecture**: `OthelloEngine.gs`, `DecisionsPlayer.gs`, `GenPlayer.gs`, `SheetUI.gs`, `MainController.gs`, and `appsscript.json` isolate `GEMINI_API_KEY` in `PropertiesService`, flush human moves immediately with `SpreadsheetApp.flush()`, and guard concurrent edits with `LockService`.
-- **Pick the right AI strategy**: Choose Decisions models (`gemini-decision-2` / `gemini-decision-1`) for ~`0.5 s`, zero-output-token play, or reasoning models (`gemini-4-hydrogen`, `gemini-4-helium` / `gemini-helium`, `gemini-4-neon`) with paired `thinkingBudget: 1024 + maxOutputTokens: 4096` on `hard`—plus `Human` in `M4`/`M5` (9 options total, excluding `gemini-3.8-flash`) with bidirectional `M3` mode sync.
-- **Use the Hybrid Router (`hybrid:d2-&gt;*`) for speed + accuracy**: A fast `gemini-decision-2` gate escalates only close positions (`Δp = top1 - top2 &lt; 0.15`) to the paired reasoning model while keeping Decisions `SPARKLINE` probabilities visible in the sheet.
-- **Practical 6-minute-limit safety**: The manual, amber-highlighted **`Continue AI` (`O6`)** checkbox safely resumes paused `AI vs AI (Demo)` matches with zero extra OAuth scopes, zero Advanced Services, and no unattended loops.
-
-Explore the full source code (and the `37/37` passing local Node mock checks) in the [gemini-decisions-board-arena repository](https://github.com/tanaikech/gemini-decisions-board-arena).
-
-## Scope and Disclaimer
-
-All live demos and API calls in this article target **Google AI Studio (`generativelanguage.googleapis.com/v1beta`)**, which differs from Vertex AI / Gemini Enterprise in availability, quotas, and pricing. Pricing figures reflect rates checked as of **2026-12-23** (`gemini-4-helium` uses an unverified `$1.50 / $7.50` placeholder pending official publication); check the official [Gemini Developer API pricing documentation](https://ai.google.dev/gemini-api/docs/pricing) for current rates. Configured limits in this implementation (such as `240 s` / `60` steps for demos, `maxRetries: 3`, and the `0.15` hybrid threshold) are project settings rather than API hard limits. This repository is a community example, not an official Google product.
-</code></pre>
+<blockquote>
+<p><strong>Zero-server Othello with fast Decisions API, reasoning models, and hybrid AI routing</strong></p>
+</blockquote>
+<h2 id="abstract">Abstract</h2>
+<p>Play Othello right inside Google Sheets with zero external servers using Google Apps Script. Each side can be a human player, the fast zero-output-token Gemini Decisions API, a deeper Gemini reasoning model, or a hybrid mode that handles obvious moves quickly and asks a reasoning model only when the top choices are close. In a live AI-vs-AI demo, each move took roughly half a second (under <code>$0.05</code> through Move 52), and a simple manual checkbox pauses and resumes games safely inside Apps Script&rsquo;s 6-minute execution limit.</p>
         
       </div>
     </article>

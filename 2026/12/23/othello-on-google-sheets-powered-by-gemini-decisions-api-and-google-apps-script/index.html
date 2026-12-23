@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="generator" content="Hugo 0.157.0">
+
+  
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+
+  
+  <meta name="theme-color" content="#050505">
+
+  
+  <meta name="google-site-verification" content="googleccbde819fe280caa.html" />
+
+  
+  
+
+  <meta name="keywords" content="Gemini, Google Apps Script, Google Sheets, AI">
+
+  <meta name="description" content="Gists
+
+Zero-server Othello with fast Decisions API, reasoning models, and hybrid AI routing
+
+Abstract
+Play Othello right inside Google Sheets with zero external servers using Google Apps Script. Each side can be a human player, the fast zero-output-token Gemini Decisions API, a deeper Gemini reasoning model, or a hybrid mode that handles obvious moves quickly and asks a reasoning model only when the top choices are close. In a live AI-vs-AI demo, each move took roughly half a second (under $0.05 through Move 52), and a simple manual checkbox pauses and resumes games safely inside Apps Script&rsquo;s 6-minute execution limit.">
+
+  
+  <link rel="canonical" href="https://tanaikech.github.io/2026/12/23/othello-on-google-sheets-powered-by-gemini-decisions-api-and-google-apps-script/">
+
+  
+  <title>Othello on Google Sheets: Powered by Gemini Decisions API and Google Apps Script | tanaike - Google Apps Script, Gemini API, and Developer Tips</title>
+
+  
+  <meta property="og:title" content="Othello on Google Sheets: Powered by Gemini Decisions API and Google Apps Script">
+  <meta property="og:description" content="Gists
+
+Zero-server Othello with fast Decisions API, reasoning models, and hybrid AI routing
+
+Abstract
+Play Othello right inside Google Sheets with zero external servers using Google Apps Script. Each side can be a human player, the fast zero-output-token Gemini Decisions API, a deeper Gemini reasoning model, or a hybrid mode that handles obvious moves quickly and asks a reasoning model only when the top choices are close. In a live AI-vs-AI demo, each move took roughly half a second (under $0.05 through Move 52), and a simple manual checkbox pauses and resumes games safely inside Apps Script&rsquo;s 6-minute execution limit.">
+  <meta property="og:url" content="https://tanaikech.github.io/2026/12/23/othello-on-google-sheets-powered-by-gemini-decisions-api-and-google-apps-script/">
+  <meta property="og:site_name" content="tanaike - Google Apps Script, Gemini API, and Developer Tips">
+  <meta property="og:type" content="article"><meta property="og:image" content="https://tanaikech.github.io/img/og-main.png">
+
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@tanaikech">
+  <meta name="twitter:title" content="Othello on Google Sheets: Powered by Gemini Decisions API and Google Apps Script">
+  <meta name="twitter:description" content="Gists
+
+Zero-server Othello with fast Decisions API, reasoning models, and hybrid AI routing
+
+Abstract
+Play Othello right inside Google Sheets with zero external servers using Google Apps Script. Each side can be a human player, the fast zero-output-token Gemini Decisions API, a deeper Gemini reasoning model, or a hybrid mode that handles obvious moves quickly and asks a reasoning model only when the top choices are close. In a live AI-vs-AI demo, each move took roughly half a second (under $0.05 through Move 52), and a simple manual checkbox pauses and resumes games safely inside Apps Script&rsquo;s 6-minute execution limit.">
+  <meta name="twitter:image" content="https://tanaikech.github.io/img/og-main.png">
+
+  
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [{
+        "@type": "BlogPosting",
+        "headline": "\"Othello on Google Sheets: Powered by Gemini Decisions API and Google Apps Script\"",
+        "description": "\"\\u003cp\\u003e\\u003ca href=\\\"https://gist.github.com/tanaikech/725eacb564484242a47b8788970582c1\\\"\\u003eGists\\u003c/a\\u003e\\u003c/p\\u003e\\n\\u003cblockquote\\u003e\\n\\u003cp\\u003e\\u003cstrong\\u003eZero-server Othello with fast Decisions API, reasoning models, and hybrid AI routing\\u003c/strong\\u003e\\u003c/p\\u003e\\n\\u003c/blockquote\\u003e\\n\\u003ch2 id=\\\"abstract\\\"\\u003eAbstract\\u003c/h2\\u003e\\n\\u003cp\\u003ePlay Othello right inside Google Sheets with zero external servers using Google Apps Script. Each side can be a human player, the fast zero-output-token Gemini Decisions API, a deeper Gemini reasoning model, or a hybrid mode that handles obvious moves quickly and asks a reasoning model only when the top choices are close. In a live AI-vs-AI demo, each move took roughly half a second (under \\u003ccode\\u003e$0.05\\u003c/code\\u003e through Move 52), and a simple manual checkbox pauses and resumes games safely inside Apps Script\\u0026rsquo;s 6-minute execution limit.\\u003c/p\\u003e\"",
+        "url": "\"https://tanaikech.github.io/2026/12/23/othello-on-google-sheets-powered-by-gemini-decisions-api-and-google-apps-script/\"",
+        "datePublished": "\"2026-12-23T15:13:17+09:00\"",
+        "dateModified": "\"2026-12-23T15:13:17+09:00\"",
+        "wordCount":  2945 ,
+        "author": {
+          "@id": "https:\/\/tanaikech.github.io\/#person"
+        },
+        "publisher": {
+          "@id": "https:\/\/tanaikech.github.io\/#person"
+        },
+        "image": {
+          "@type": "ImageObject",
+          "url": "\"https://tanaikech.github.io/img/og-main.png\"",
+          "width": 1200,
+          "height": 630
+        },
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "\"https://tanaikech.github.io/2026/12/23/othello-on-google-sheets-powered-by-gemini-decisions-api-and-google-apps-script/\""
+        }
+      },{
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "\"https://tanaikech.github.io/\""
+          },{
+            "@type": "ListItem",
+            "position": 2,
+            "name": "\"Othello on Google Sheets: Powered by Gemini Decisions API and Google Apps Script\"",
+            "item": "\"https://tanaikech.github.io/2026/12/23/othello-on-google-sheets-powered-by-gemini-decisions-api-and-google-apps-script/\""
+          }]
+      },      {
+        "@type": "Person",
+        "@id": "https:\/\/tanaikech.github.io\/#person",
+        "name": "Kanshi Tanaike",
+        "alternateName": "tanaike",
+        "url": "\"https://tanaikech.github.io/\"",
+        "image": "\"https://tanaikech.github.io/img/og-main.png\"",
+        "jobTitle": "Google Developer Expert",
+        "honorificPrefix": "Ph.D.",
+        "description": "Japanese scientist, Physicist and Google Developer Expert for Google Workspace.",
+        "award": "First place in the Outstanding GDE Award 2025",
+        "sameAs": [
+          "https://twitter.com/tanaikech",
+          "https://github.com/tanaikech",
+          "https://stackoverflow.com/users/7108653/tanaike",
+          "https://developers.google.com/community/experts/directory?text=tanaike",
+          "https://zenn.dev/tanaike",
+          "https://medium.com/@tanaike",
+          "https://orcid.org/0009-0004-2510-1163"
+        ]
+      }
+    ]
+  }
+  </script>
+
+  
+  <link rel="stylesheet" href="https://tanaikech.github.io/css/eclipse.css">
+  
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  
+  <link rel="shortcut icon" href="https://tanaikech.github.io/img/favicon.ico" type="image/x-icon" />
+  
+  
+  
+
+  
+  
+  
+</head>
+
+
+<body>
+  <div id="progress-bar"></div>
+  
+  <header class="site-header">
+    <div class="header-container">
+      
+      <div class="header-top">
+        <div class="site-title">
+          <a href="https://tanaikech.github.io/">TANAIKE</a>
+          
+            <div class="site-subtitle">The Thinker</div>
+          
+        </div>
+
+        
+        <button id="menu-toggle" class="menu-toggle" aria-label="Toggle menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+
+      
+      <div id="mobile-menu" class="mobile-menu-content">
+        <div class="nav-row">
+          <div class="nav-links">
+            
+              <a href="https://tanaikech.github.io/about/" title="">
+                <i class='fa fa-user fa-fw'></i> About
+              </a>
+            
+              <a href="https://tanaikech.github.io/post/" title="">
+                <i class='fa fa-list fa-fw'></i> Articles
+              </a>
+            
+              <a href="https://tanaikech.github.io/topics/" title="">
+                <i class='fa fa-folder fa-fw'></i> Topics
+              </a>
+            
+              <a href="https://tanaikech.github.io/tags/" title="">
+                <i class='fa fa-tags fa-fw'></i> Tags
+              </a>
+            
+              <a href="https://tanaikech.github.io/contact/" title="">
+                <i class='fa fa-phone fa-fw'></i> Contact
+              </a>
+            
+              <a href="https://tanaikech.github.io/link/" title="">
+                <i class='fa fa-thumbs-up fa-fw'></i> Links
+              </a>
+            
+              <a href="https://tanaikech.github.io/webapps/" title="">
+                <i class='fas fa-toolbox'></i> Web Applications
+              </a>
+            
+              <a href="https://tanaikech.github.io/donate/" title="">
+                <i class='fas fa-donate'></i> Donate
+              </a>
+            
+              <a href="https://tanaikech.github.io/" title="">
+                <i class='fa fa-home fa-fw'></i> Home
+              </a>
+            
+          </div>
+        </div>
+
+        <div class="social-links-row"><a href="https://twitter.com/tanaikech" target="_blank" rel="me">
+                <i class="fab fa-x-twitter"></i> X
+              </a><a href="https://medium.com/@tanaike" target="_blank" rel="me">
+                <i class="fab fa-medium"></i> Medium
+              </a><a href="https://www.youtube.com/@tanaike" target="_blank" rel="me">
+                <i class="fab fa-youtube"></i> YouTube
+              </a><a href="https://linkedin.com/in/tanaike" target="_blank" rel="me">
+                <i class="fab fa-linkedin"></i> LinkedIn
+              </a><a href="https://github.com/tanaikech" target="_blank" rel="me">
+                <i class="fab fa-github"></i> GitHub
+              </a><a href="https://gist.github.com/tanaikech" target="_blank" rel="me">
+                <i class="fas fa-code"></i> Gists
+              </a><a href="https://stackoverflow.com/users/7108653" target="_blank" rel="me">
+                <i class="fab fa-stack-overflow"></i> Stack Overflow
+              </a><a href="https://dev.to/tanaike" target="_blank" rel="me">
+                <i class="fab fa-dev"></i> DEV
+              </a><a href="https://zenn.dev/tanaike" target="_blank" rel="me">
+                <i class="fas fa-edit"></i> Zenn
+              </a><a href="https://devpost.com/tanaike" target="_blank" rel="me">
+                <i class="fas fa-terminal"></i> Devpost
+              </a><a href="https://orcid.org/0009-0004-2510-1163" target="_blank" rel="me">
+                <i class="fab fa-orcid"></i> ORCID
+              </a></div>
+      </div>
+
+    </div>
+  </header>
+
+  <main id="main">
+
+
+<div class="header">
+  <h1>Othello on Google Sheets: Powered by Gemini Decisions API and Google Apps Script</h1>
+  <h2></h2>
+</div>
+<div class="content">
+
+  <div class="post-meta">
+
+  <div>
+    <i class="fa fa-calendar fa-fw"></i>
+    <time>23 Dec 2026, 15:13</time>
+  </div>
+
+  
+
+  
+  
+  
+  <div>
+    <i class="fa fa-folder fa-fw"></i>
+    
+      <a class="post-taxonomy-topic" href="https://tanaikech.github.io/topics/report">report</a>&nbsp;&#47;
+    
+      <a class="post-taxonomy-topic" href="https://tanaikech.github.io/topics/googleappsscript">GoogleAppsScript</a>&nbsp;&#47;
+    
+      <a class="post-taxonomy-topic" href="https://tanaikech.github.io/topics/googlesheets">GoogleSheets</a>
+    
+  </div>
+  
+  
+
+  
+  
+  
+  <div>
+    <i class="fa fa-tags fa-fw"></i>
+    
+      <a class="post-taxonomy-tag" href="https://tanaikech.github.io/tags/gemini">Gemini</a>&nbsp;&#47;
+    
+      <a class="post-taxonomy-tag" href="https://tanaikech.github.io/tags/google-apps-script">Google Apps Script</a>&nbsp;&#47;
+    
+      <a class="post-taxonomy-tag" href="https://tanaikech.github.io/tags/google-sheets">Google Sheets</a>&nbsp;&#47;
+    
+      <a class="post-taxonomy-tag" href="https://tanaikech.github.io/tags/ai">AI</a>
+    
+  </div>
+  
+  
+
+</div>
+
+  <p><a href="https://gist.github.com/tanaikech/725eacb564484242a47b8788970582c1">Gists</a></p>
+<blockquote>
+<p><strong>Zero-server Othello with fast Decisions API, reasoning models, and hybrid AI routing</strong></p>
+</blockquote>
+<h2 id="abstract">Abstract</h2>
+<p>Play Othello right inside Google Sheets with zero external servers using Google Apps Script. Each side can be a human player, the fast zero-output-token Gemini Decisions API, a deeper Gemini reasoning model, or a hybrid mode that handles obvious moves quickly and asks a reasoning model only when the top choices are close. In a live AI-vs-AI demo, each move took roughly half a second (under <code>$0.05</code> through Move 52), and a simple manual checkbox pauses and resumes games safely inside Apps Script&rsquo;s 6-minute execution limit.</p>
+<h2 id="introduction">Introduction</h2>
+<p>In my earlier articles exploring the Gemini Decisions API—<a href="https://medium.com/google-cloud/zero-output-token-ai-in-google-apps-script-with-gemini-decisions-api-839c5a384fe1">Zero-Output-Token AI in Google Apps Script with Gemini Decisions API</a>, <a href="https://medium.com/google-cloud/benchmarking-gemini-decision-2-vs-decision-1-f05b7f666344">Benchmarking Gemini Decision 2 vs. Decision 1</a>, and <a href="https://medium.com/google-cloud/benchmarking-gemini-decisions-api-on-othello-and-chess-against-token-generation-ce7a5b9f381d">Benchmarking Gemini Decisions API on Othello and Chess Against Token Generation</a>—I saw how well zero-output-token scoring works for fast, low-cost, predictable decisions. In that 60-game board-game benchmark, the Decisions API trailed full reasoning models in raw playing strength, yet answered in roughly half a second per move with zero retries and zero output tokens. Both the Google Apps Script code featured here (<a href="https://github.com/tanaikech/gemini-decisions-board-arena/tree/main/for_google_apps_script">for_google_apps_script</a>) and the Python code from the previous Othello/Chess benchmark live together in the <a href="https://github.com/tanaikech/gemini-decisions-board-arena">gemini-decisions-board-arena repository</a>.</p>
+<p>That raised a fun, practical question: <em>instead of running a separate Python server, can you bring that Othello arena straight into Google Sheets with nothing but Google Apps Script?</em></p>
+<p>Yes—and it turns out to be a great fit. The spreadsheet grid acts as the 8×8 board, Apps Script handles the rules and API calls directly, and you can play against an AI, watch two different AIs compete, or even play another human on the same sheet without deploying any backend.</p>
+<p>Here are the three goals of this article:</p>
+<ul>
+<li><strong>Build a zero-server Othello arena in Google Sheets</strong>: Share a self-contained Google Apps Script project in <a href="https://github.com/tanaikech/gemini-decisions-board-arena/tree/main/for_google_apps_script">for_google_apps_script/</a> that anyone can copy in or deploy in minutes.</li>
+<li><strong>Pair fast decisions with deeper reasoning</strong>: Let players mix human control, fast Decisions API moves, stronger reasoning models, and a smart hybrid mode that saves time and cost by escalating only close turns.</li>
+<li><strong>Keep gameplay responsive and safe in Sheets</strong>: Show how immediate board updates, turn locking, and a simple manual resume checkbox make interactive AI games smooth inside Apps Script&rsquo;s execution limits.</li>
+</ul>
+<p><img src="https://tanaikech.github.io/image-storage/20261223a/gas_fig1_hero_en.png"
+     alt="3D technical hero visual of an 8x8 Google Sheets Othello board showcasing all three AI paths—Decisions API (0 output tokens), Hybrid Router (hybrid:d2-&gt;*), and Reasoning models (gemini-4-hydrogen, gemini-4-helium, gemini-4-neon)—via Google Apps Script V8"
+     
+     loading="lazy"
+     decoding="async">
+
+<em>Figure 1: Playing Othello directly inside Google Sheets using Google Apps Script V8 across three AI paths: Decisions API (<code>gemini-decision-2</code> / <code>gemini-decision-1</code>, 0 output tokens), Reasoning models (<code>gemini-4-hydrogen</code> / <code>helium</code> / <code>neon</code>), and the Hybrid Router (<code>hybrid:d2-&gt;*</code>).</em></p>
+<p><strong>Figure 1</strong> captures the core idea of this project: deterministic board rules execute inside Google Apps Script V8, while Google&rsquo;s spreadsheet grid doubles as both the interactive board and the telemetry dashboard.</p>
+<h2 id="architecture-five-modular-gs-files">Architecture: Five Modular <code>.gs</code> Files</h2>
+<p>Like the Python benchmark before it, the guiding design rule stays identical: <strong>deterministic code enforces the board rules; the AI only picks a move.</strong> Every <code>.gs</code> file stays in the global V8 scope with zero external dependencies and clean separation of concerns (deployed alongside <code>appsscript.json</code> as 6 files total). Because simple <code>onEdit</code> triggers cannot call <code>UrlFetchApp</code>, the spreadsheet binds <code>onSheetEdit(e)</code> as an <strong>installable <code>onEdit</code> trigger</strong> using three minimal OAuth scopes (<code>spreadsheets.currentonly</code>, <code>script.external_request</code>, and <code>script.scriptapp</code>).</p>
+<p><img src="https://tanaikech.github.io/image-storage/20261223a/gas_fig2_architecture_en.png"
+     alt="6-file system architecture diagram connecting SheetUI.gs, MainController.gs (installable onEdit trigger, LockService, router), OthelloEngine.gs, DecisionsPlayer.gs (POST /v1beta/decisions), GenPlayer.gs (GenPlayer and HybridPlayer, POST /v1beta/models/*:generateContent), appsscript.json, and PropertiesService"
+     
+     loading="lazy"
+     decoding="async">
+
+<em>Figure 2: Six-file Google Apps Script architecture linking the <code>Othello</code> tab (<code>SheetUI.gs</code>) to both <code>POST /v1beta/decisions</code> (<code>DecisionsPlayer.gs</code>) and <code>POST /v1beta/models/*:generateContent</code> (<code>GenPlayer.gs</code> / <code>HybridPlayer</code>) via <code>MainController.gs</code>, <code>OthelloEngine.gs</code>, and <code>appsscript.json</code>.</em></p>
+<p><strong>Figure 2</strong> illustrates how all 5 <code>.gs</code> modules and <code>appsscript.json</code> inside <a href="https://github.com/tanaikech/gemini-decisions-board-arena/tree/main/for_google_apps_script">for_google_apps_script/</a> cooperate:</p>
+<ul>
+<li><strong><a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/for_google_apps_script/OthelloEngine.gs">OthelloEngine.gs</a></strong>: A pure, deterministic 8×8 Othello rules engine with zero Google Apps Script service dependencies, mirroring <a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/src/engine/othello.py">othello.py</a>. It exports <code>OthelloEngine</code> with immutable <code>applyMove()</code>, legal-move generation, flip calculations, wipeout/board-full/double-pass detection, <code>heuristicEval()</code> (positional weights, mobility, and endgame disc difference when <code>empty &lt;= 12</code>), ASCII board rendering, and JSON serialization.</li>
+<li><strong><a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/for_google_apps_script/DecisionsPlayer.gs">DecisionsPlayer.gs</a></strong>: The direct HTTP client for <code>https://generativelanguage.googleapis.com/v1beta/decisions</code>. It reads <code>GEMINI_API_KEY</code> from Script Properties, implements <code>easy</code>, <code>normal</code>, and <code>hard</code> 2-ply minimax, retries transient HTTP <code>429</code>/<code>500</code>/<code>502</code>/<code>503</code>/<code>504</code> errors with exponential backoff and jitter, falls back to a deterministic heuristic move if retries are exhausted, computes USD cost, and exposes <code>testConnection(modelId)</code>.</li>
+<li><strong><a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/for_google_apps_script/GenPlayer.gs">GenPlayer.gs</a></strong>: Adds standard <code>generateContent</code> reasoning models (<code>gemini-4-hydrogen</code>, <code>gemini-4-helium</code> (also exposed under the alias <code>gemini-helium</code>), and <code>gemini-4-neon</code>; <code>gemini-3.8-flash</code> is excluded) plus <code>HybridPlayer</code> routing (<code>hybrid:d2-&gt;hydrogen</code>, <code>hybrid:d2-&gt;helium</code>, <code>hybrid:d2-&gt;neon</code>). For <code>hard</code> difficulty, it pairs <code>thinkingBudget: 1024</code> with <code>maxOutputTokens: 4096</code> to avoid mid-thought truncation, ignores <code>part.thought === true</code>, retries illegal moves up to 3 times, and matches <code>DecisionsPlayer</code>&rsquo;s exact telemetry schema.</li>
+<li><strong><a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/for_google_apps_script/SheetUI.gs">SheetUI.gs</a></strong>: The visual renderer for the <code>Othello</code> tab (<code>SHEET_CONFIG</code> and <code>SheetUI</code>). It builds the classic green felt 8×8 board (<code>B3:I10</code>), coordinate headers (<code>A–H</code>, <code>1–8</code>), conditional formatting rules for discs and legal-move dots, the <code>L:P</code> sidebar for settings (including the 9-option player dropdowns: <code>'Human'</code> + 8 AI models, and <code>O6</code> <code>Continue AI</code> checkbox), status, and telemetry, and the <code>=SPARKLINE(...)</code> bar charts in <code>N22:P26</code>.</li>
+<li><strong><a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/for_google_apps_script/MainController.gs">MainController.gs</a></strong>: The orchestrator handling the <code>Othello Arena</code> custom menu (<code>onOpen()</code>), idempotent <code>installTriggers()</code> and <code>removeTriggers()</code>, <code>setApiKeyPrompt()</code>, <code>verifyApiKey()</code>, <code>playOneAiMoveDebug()</code>, per-turn routing via <code>getAiConfigForTurn_()</code> and <code>chooseMoveForConfig_()</code>, <code>Continue AI</code> (<code>O6</code>) pause/resume handling, and the guarded <code>onSheetEdit(e)</code> turn loop with <code>LockService</code> and <code>DocumentProperties</code>.</li>
+</ul>
+<h2 id="interactive-turn-flow-with-spreadsheetappflush">Interactive Turn Flow With <code>SpreadsheetApp.flush()</code></h2>
+<p>When you type <code>x</code> into a legal cell on the board, the script must validate the edit, update the spreadsheet immediately, fetch the AI&rsquo;s reply over HTTPS, and release its lock cleanly even if the network hiccups.</p>
+<p><img src="https://tanaikech.github.io/image-storage/20261223a/gas_fig3_onedit_flow_en.png"
+     alt="Turn execution flow diagram from editing a board cell through onSheetEdit guards, LockService, immediate SpreadsheetApp.flush, AI Router Call (Decisions / Gen / Hybrid with Δp &lt; 0.15), board and SPARKLINE update, lock release, and the O6 Continue AI pause/resume guard"
+     
+     loading="lazy"
+     decoding="async">
+
+<em>Figure 3: Execution flow of a single interactive turn inside <code>onSheetEdit(e)</code>, featuring immediate <code>SpreadsheetApp.flush()</code> rendering, the Step 5 <code>AI Router Call</code> (<code>Decisions / Gen / Hybrid</code>), reliable lock release, and the <code>4 min / 60 steps → O6 Continue AI</code> pause/resume guard.</em></p>
+<p><strong>Figure 3</strong> traces every step inside <code>onSheetEdit(e)</code>:</p>
+<ul>
+<li><strong>Fast guards before locking</strong>: Edits outside the <code>Othello</code> tab or spanning more than one cell (<code>1×1</code>) exit immediately without touching <code>LockService</code> or <code>PropertiesService</code>.</li>
+<li><strong>New Game checkbox interception</strong>: Checking <code>M6</code> resets the board, clears telemetry, unchecks <code>M6</code>, and immediately plays Black&rsquo;s opening move when <code>AI (Black) vs Human (White)</code> is selected.</li>
+<li><strong>Human move validation and immediate flush</strong>: Only edits inside <code>B3:I10</code> containing a recognized move marker (<code>x</code>, <code>X</code>, <code>1</code>, <code>●</code>, <code>○</code>, or non-empty input) are checked against <code>OthelloEngine.getLegalMoves()</code>. Illegal moves are reverted with a toast notification. Valid moves render your disc immediately via <strong><code>SpreadsheetApp.flush()</code></strong> before the AI request begins.</li>
+<li><strong>AI turn, telemetry, and lock release</strong>: <code>chooseMoveForConfig_()</code> routes the request across <code>DecisionsPlayer</code>, <code>GenPlayer</code>, and <code>HybridPlayer</code>, updates the board with an amber last-move highlight (<code>#f9a825</code>), renders telemetry and <code>SPARKLINE</code> probability bars, handles any forced <code>PASS</code> turns automatically, persists state to <code>DocumentProperties</code>, and releases <code>LockService</code> inside <code>finally</code>.</li>
+</ul>
+<h2 id="three-difficulty-levels-and-zero-output-token-efficiency">Three Difficulty Levels and Zero-Output-Token Efficiency</h2>
+<p>Standard generation models emit hidden thinking tokens that share <code>maxOutputTokens</code> with the final JSON answer. Inside Google Apps Script, long multi-second latencies and JSON parsing retries quickly eat into execution time and cost budgets. The Gemini Decisions API sidesteps both problems: it returns calibrated probabilities with <strong><code>0</code> output tokens</strong>, eliminating JSON parsing errors and keeping calls consistently fast.</p>
+<p><img src="https://tanaikech.github.io/image-storage/20261223a/gas_fig4_hard_2ply_en.png"
+     alt="Comparison diagram of Easy (top-5 weighted sampling), Normal (argmax 1-call choice), and Hard (2-ply beam=6 x 6 opponent replies batched into one score request with 7-level string-array rubric and minimax backup), with a bottom strip noting GenPlayer hard (thinkingBudget 1024 &#43; maxOutputTokens 4096) and the Hybrid Router"
+     
+     loading="lazy"
+     decoding="async">
+
+<em>Figure 4: The three Decisions API difficulty tiers in <code>DecisionsPlayer.gs</code> (<code>easy</code>, <code>normal</code>, and <code>hard</code> 2-ply minimax batched into 1 <code>score</code> call), alongside a summary strip for <code>GenPlayer.gs</code> (<code>hard</code>: <code>thinkingBudget: 1024 + maxOutputTokens: 4096</code>) and the Hybrid Router (Figure 5).</em></p>
+<p><strong>Figure 4</strong> shows how the three difficulty settings balance speed, variety, and lookahead depth:</p>
+<ul>
+<li><strong><code>easy</code> (1 API call/move)</strong>: Issues one <code>type: &quot;choice&quot;</code> request over all legal moves (<code>&lt;= 255</code> options) and performs weighted random sampling across the top 5 candidates. This keeps games approachable and varied for casual players.</li>
+<li><strong><code>normal</code> (1 API call/move)</strong>: Issues the same single <code>type: &quot;choice&quot;</code> request and picks the highest-probability move (<code>argmax</code>). This gives crisp, sub-second responses ideal for fast play or tight free-tier quotas.</li>
+<li><strong><code>hard</code> (2 API calls/move)</strong>: First runs <code>type: &quot;choice&quot;</code> to select the top 6 candidate moves (beam size <code>6</code>). For each candidate, <code>OthelloEngine</code> expands up to 6 heuristic-narrowed opponent replies, producing at most <code>36</code> leaf positions (well under the API&rsquo;s <code>1,000</code>-question per-request cap). All leaf positions are evaluated in <strong>one batched <code>type: &quot;score&quot;</code> request</strong> using the 7-level <code>SCORE_RUBRIC</code>, and the move maximizing the worst-case opponent reply (minimax backup) wins. Note that the API requires <code>type: &quot;score&quot;</code> <code>criteria</code> to be a <strong>plain array of strings</strong>—passing an array of objects returns HTTP 400 (<code>invalid_request</code>).</li>
+</ul>
+<p>Both <code>gemini-decision-2</code> and <code>gemini-decision-1</code> are priced at <strong><code>$0.10 / 1M input tokens</code> and <code>$0.00</code> output tokens</strong>. For <strong><code>easy</code> and <code>normal</code></strong> (1-ply <code>choice</code>), a full 60-ply game typically costs well under a penny (<code>&lt; $0.01 USD</code>). For <strong><code>hard</code></strong> (2-ply batched <code>score</code> evaluating up to 36 leaves), expect roughly <strong><code>$0.02–$0.03</code> per side (<code>~$0.05 USD</code> for a full <code>hard</code> vs. <code>hard</code> game)</strong>, matching the live demo in Figures 6 and 7.</p>
+<h3 id="standard-reasoning-models-and-the-hybrid-router-hybridd2-">Standard Reasoning Models and the Hybrid Router (<code>hybrid:d2-&gt;*</code>)</h3>
+<p><img src="https://tanaikech.github.io/image-storage/20261223a/gas_fig4b_hybrid_router_en.png"
+     alt="Flowchart of the hybrid:d2-&gt;* uncertainty-gated router: gemini-decision-2 fast gate, Δp = top1 - top2 &lt; 0.15 decision diamond, green hybrid_direct 1-call branch (62% vs 21%), amber hybrid_escalated 2-call branch (44% vs 40%) keeping SPARKLINE probabilities, and dropdown ID chips"
+     
+     loading="lazy"
+     decoding="async">
+
+<em>Figure 5: How the <code>hybrid:d2-&gt;*</code> router gates every move with <code>gemini-decision-2</code> (<code>normal</code>), returning directly on clear choices (<code>Δp &gt;= 0.15</code>, 1 call) and escalating contested positions (<code>Δp &lt; 0.15</code>, 2 calls) to <code>gemini-4-hydrogen</code>, <code>gemini-4-helium</code>, or <code>gemini-4-neon</code>.</em></p>
+<p><strong>Figure 5</strong> illustrates how <code>HybridPlayer</code> inside <a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/for_google_apps_script/GenPlayer.gs">GenPlayer.gs</a> combines zero-output-token speed with reasoning-model depth. For pure reasoning play, <code>GenPlayer.gs</code> exposes three models via <code>POST /v1beta/models/{model}:generateContent</code> (<code>gemini-3.8-flash</code> is excluded): <code>gemini-4-hydrogen</code> (<code>$1.50 / $7.50</code> per 1M input/output tokens), <code>gemini-4-helium</code> (<code>$1.50 / $7.50</code> unverified placeholder), and <code>gemini-4-neon</code> (<code>$3.00 / $15.00</code>). On <code>hard</code>, <code>GenPlayer</code> pairs <code>thinkingConfig: { thinkingBudget: 1024 }</code> with <code>maxOutputTokens: 4096</code> to prevent hidden thinking tokens from truncating the JSON response.</p>
+<ul>
+<li><strong>Uncertainty gate (<code>Δp = top1 - top2 &lt; 0.15</code>)</strong>: Every move starts with a fast <code>gemini-decision-2</code> (<code>normal</code>) query. This <code>0.15</code> threshold is a configurable heuristic default rather than an empirically tuned optimum (no multi-game Hybrid win-rate benchmark in Sheets has been run yet). When the top two candidate probabilities are separated by at least <code>0.15</code>, the router returns that move directly in ~<code>0.5 s</code> (1 API call, <code>M16</code> labeled <code>direct dp=...</code>).</li>
+<li><strong>Selective escalation</strong>: When <code>Δp &lt; 0.15</code> (a contested position), the router escalates to the paired <code>gemini-4-*</code> reasoning model. On <code>hard</code>, expect roughly <strong><code>~4–13 s</code></strong> depending on the model (<code>4.47 s</code> helium, <code>6.05 s</code> hydrogen, and <code>12.83 s</code> neon in the Phase 6 Othello benchmark), plus ~<code>0.5 s</code> gate overhead. Latency, tokens, and USD cost are summed (<code>escalated dp=...</code> in <code>M16</code>). Because Decisions API&rsquo;s <code>probabilities</code> are preserved for <code>SPARKLINE</code> after escalation, the #1 displayed bar may differ from the move ultimately chosen by the reasoning model.</li>
+<li><strong>Practical cost tradeoff</strong>: By escalating only uncertain turns instead of every move, the hybrid router preserves fast pacing and cuts reasoning-model spend substantially on obvious openings and forced endgame sequences.</li>
+</ul>
+<h2 id="google-sheets-ui-and-sparkline-probability-telemetry">Google Sheets UI and <code>SPARKLINE</code> Probability Telemetry</h2>
+<p>Rather than hiding the AI&rsquo;s reasoning inside a plain cell grid, <a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/for_google_apps_script/SheetUI.gs">SheetUI.gs</a> builds a live dashboard right beside the board in columns <code>L:P</code>.</p>
+<p><img src="https://tanaikech.github.io/image-storage/20261223a/gas_fig5_sheet_ui_en.png"
+     alt="Annotated live screenshot of the Othello Google Sheets UI at Move 39 (corner H8 captured by gemini-decision-2 hard, Black 22 to 21 White) with numbered callouts 1–6 pointing to the B3:I10 board, M3:P5 dropdowns, M6/O6 checkboxes, L7:P11 Status, L13:P19 Telemetry, and L20:P26 SPARKLINE bars"
+     
+     loading="lazy"
+     decoding="async">
+
+<em>Figure 6: Annotated live screenshot of the <code>Othello</code> tab from the recorded <code>gemini-decision-2 (hard)</code> vs. <code>gemini-decision-1 (hard)</code> session (Move 39, <code>Black</code> captures corner <code>H8</code>, <code>Black 22 : 21 White</code>, <code>496 ms</code>, <code>$0.0365</code> cumulative cost, <code>H8 27.09%</code> <code>SPARKLINE</code> bar). Callouts <code>1–6</code> map each live panel.</em></p>
+<p><strong>Figure 6</strong> maps every region of the <code>Othello</code> tab:</p>
+<ul>
+<li><strong>Green felt 8×8 board (<code>B3:I10</code>)</strong>: Black discs render as <code>●</code>, White discs as <code>○</code>, and legal moves for the current turn as <code>・</code>, framed by coordinate labels (<code>A–H</code> in <code>B2:I2</code> and <code>B11:I11</code>; <code>1–8</code> in <code>A3:A10</code> and <code>J3:J10</code>). Conditional formatting rules color only the glyphs after calling <code>clearConditionalFormatRules()</code>, keeping the checkerboard greens (<code>#388e3c</code> / <code>#2e7d32</code>) and amber last-move highlight (<code>#f9a825</code>) intact.</li>
+<li><strong>Player &amp; Mode Dropdowns (<code>L2:P5</code>)</strong>: <code>M3:P3</code> selects <code>Mode</code> (<code>Human (Black) vs AI (White)</code>, <code>AI (Black) vs Human (White)</code>, <code>AI vs AI (Demo)</code>, or <code>Human vs Human</code>). Rows <code>L4</code> (<code>Black</code>) and <code>L5</code> (<code>White</code>) provide 9 options in <code>M4:N4</code> / <code>M5:N5</code> (<code>'Human'</code> plus 8 AI models, excluding <code>gemini-3.8-flash</code>) with difficulties in <code>O4:P4</code> / <code>O5:P5</code>. Defaults start at <code>M3</code>: <code>Human (Black) vs AI (White)</code>, <code>M4</code>: <code>Human</code> (<code>O4</code>: <code>hard</code>), and <code>M5</code>: <code>gemini-decision-2</code> (<code>O5</code>: <code>normal</code>). Editing <code>M4</code>/<code>M5</code> or <code>M3</code> <strong>bidirectionally auto-syncs</strong> the opposing control via <code>getAiConfigForTurn_()</code>.</li>
+<li><strong>Game Controls (<code>L6:P6</code>)</strong>: Row 6 holds the <code>New Game</code> checkbox (<code>M6</code>) and the <strong><code>Continue AI</code> checkbox (<code>O6</code>)</strong> beside <code>N6</code> (<code>Continue AI</code>) and <code>P6</code> (<code>Resume AI</code>). When a demo pauses at <code>240 s</code> / <code>60</code> steps, <code>N6:P6</code> highlights in soft amber (<code>#fff8e1</code>) with <code>'Check to resume!'</code>.</li>
+<li><strong>Game Status (<code>L7:P11</code>)</strong>: Tracks the live status message (<code>M8</code>, including active side, model, and difficulty during <code>AI vs AI (Demo)</code> or the pause prompt for <code>O6</code>), current turn (<code>M9</code>), disc score (<code>M10</code>), and move count (<code>M11</code>).</li>
+<li><strong>AI Telemetry (<code>L13:P19</code>)</strong>: Reports last latency in ms (<code>M14</code>), last input tokens (<code>M15</code>), last active side, model, difficulty, and routing/API summary (<code>M16</code>, e.g., <code>Black AI (hybrid:d2-&gt;helium | direct dp=0.31)</code> or <code>White AI (gemini-4-neon / hard)</code>), cumulative input tokens (<code>M17</code>), cumulative estimated USD cost formatted as <code>$0.0000</code> (<code>M18</code>), and total retries/fallbacks (<code>M19</code>).</li>
+<li><strong>Top 5 Candidate Probabilities (<code>L20:P26</code>)</strong>: Lists the top 5 candidate notations in <code>L22:L26</code>, their probabilities formatted as <code>0.00%</code> in <code>M22:M26</code>, and horizontal bar charts in merged cells <code>N22:P26</code> rendered with native formulas like <code>=SPARKLINE(M22,{&quot;charttype&quot;,&quot;bar&quot;;&quot;max&quot;,1;&quot;color1&quot;,&quot;#1a73e8&quot;})</code>.</li>
+<li><strong>Why a manual <code>Continue AI</code> checkbox (<code>O6</code>) beats auto-resume triggers</strong>: When an <code>AI vs AI (Demo)</code> match pauses before Apps Script&rsquo;s 6-minute execution limit (at <code>240 s</code> or <code>60</code> steps), checking <code>O6</code> resets itself, clears the amber highlight, and resumes safely. Unlike time-driven one-shot triggers or a <code>Sheets API + onChange</code> chain, this requires zero extra OAuth scopes or Advanced Services and eliminates unattended runaway loops that burn API quota—though note that installable <code>onEdit</code> triggers also share Google&rsquo;s 90 min/day consumer trigger quota.</li>
+</ul>
+<h3 id="live-recorded-demo-inside-google-sheets">Live Recorded Demo Inside Google Sheets</h3>
+<p><img src="https://tanaikech.github.io/image-storage/20261223a/gas_demo_othello.gif"
+     alt="Animated GIF of a live AI vs AI Othello match inside Google Sheets between gemini-decision-2 (hard, Black) and gemini-decision-1 (hard, White) showing live SPARKLINE probability bars and amber last-move highlighting"
+     
+     loading="lazy"
+     decoding="async">
+
+<em>Figure 7: Live <code>AI vs AI (Demo)</code> recording inside Google Sheets (<code>gemini-decision-2 (hard)</code> Black vs. <code>gemini-decision-1 (hard)</code> White; <code>840×754</code>, <code>7 fps</code>, <code>90</code> frames, <code>12.86 s</code>, <code>1.32 MiB</code> GIF).</em></p>
+<p><strong>Figure 7</strong> shows the actual deployed spreadsheet playing from Move 2 (<code>Black 3 : 3 White</code>, <code>$0.0017</code>) through Move 52 (<code>Black 25 : 31 White</code>, <code>$0.0488</code>) in <code>AI vs AI (Demo)</code> mode. Across sampled frames, move latency stayed between <code>474</code> and <code>613 ms/move</code>, the amber last-move highlight tracked every turn, and the <code>N22:P26</code> <code>SPARKLINE</code> horizontal bars updated live after each API call.</p>
+<h2 id="installation-and-how-to-play">Installation and How to Play</h2>
+<p>All source files, the minimal <code>appsscript.json</code> manifest, <code>.clasp.json.example</code>, and the automated Node.js verification test live in <a href="https://github.com/tanaikech/gemini-decisions-board-arena/tree/main/for_google_apps_script">for_google_apps_script/</a>.</p>
+<h3 id="option-a-manual-installation-apps-script-editor">Option A: Manual Installation (Apps Script Editor)</h3>
+<ul>
+<li>Create a new Google Sheet and open <strong>Extensions → Apps Script</strong>.</li>
+<li>In <strong>Project Settings</strong> (gear icon), enable <strong>Show &ldquo;appsscript.json&rdquo; manifest file in editor</strong>, and replace its contents with <a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/for_google_apps_script/appsscript.json">appsscript.json</a>.</li>
+<li>Delete or rename the default <code>Code.gs</code>, then create five script files matching these exact names and paste each file&rsquo;s contents: <code>OthelloEngine.gs</code>, <code>DecisionsPlayer.gs</code>, <code>GenPlayer.gs</code>, <code>SheetUI.gs</code>, and <code>MainController.gs</code>.</li>
+<li>Save the project and reload your Google Sheet to load the custom <strong>Othello Arena</strong> menu.</li>
+</ul>
+<h3 id="option-b-cli-deployment-with-clasp">Option B: CLI Deployment With <code>clasp</code></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>npm install -g @google/clasp
+</span></span><span style="display:flex;"><span>clasp login
+</span></span><span style="display:flex;"><span>cd for_google_apps_script
+</span></span><span style="display:flex;"><span>cp .clasp.json.example .clasp.json
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># Replace YOUR_APPS_SCRIPT_PROJECT_ID with your spreadsheet&#39;s Script ID</span>
+</span></span><span style="display:flex;"><span>clasp push
+</span></span></code></pre></div><p>After running <code>clasp push</code>, reload your Google Sheet so the <strong>Othello Arena</strong> menu appears in the top toolbar.</p>
+<h3 id="api-key-installable-trigger-and-menu-actions">API Key, Installable Trigger, and Menu Actions</h3>
+<ul>
+<li><strong>Save <code>GEMINI_API_KEY</code> securely</strong>: Click <strong>Othello Arena → Set GEMINI_API_KEY</strong>, paste your Google AI Studio API key, and click <strong>OK</strong>. Run <strong>Othello Arena → Test Decisions API Connection</strong> to verify connectivity, latency, and input token count via <code>DecisionsPlayer.testConnection(modelId)</code>.</li>
+<li><strong>Build the sheet and authorize the trigger</strong>: Click <strong>Othello Arena → Setup / Reset Game Sheet</strong> to generate the <code>Othello</code> tab, then click <strong>Othello Arena → Install Edit Trigger</strong> and approve the three minimal OAuth scopes.</li>
+<li><strong>Play a game</strong>: Type <code>x</code> (or <code>X</code>, <code>1</code>, <code>●</code>, <code>○</code>) into any cell marked with <code>・</code>. Your disc appears instantly, followed by the AI&rsquo;s reply and updated <code>SPARKLINE</code> probabilities.</li>
+<li><strong>Full <code>Othello Arena</code> menu reference</strong>: The menu includes <strong>Setup / Reset Game Sheet</strong>, <strong>New Game</strong>, <strong>Install Edit Trigger</strong>, <strong>Remove Edit Trigger</strong>, <strong>Set GEMINI_API_KEY</strong>, <strong>Test Decisions API Connection</strong>, and <strong>Play One AI Move (Debug)</strong> (helpful for stepping a paused demo).</li>
+</ul>
+<h3 id="automated-verification-without-opening-a-browser">Automated Verification Without Opening a Browser</h3>
+<p>The folder also ships with a standalone Node.js <code>vm</code> verification suite at <a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/for_google_apps_script/tests/verify_gas.js">for_google_apps_script/tests/verify_gas.js</a>. It mocks standard Apps Script services to verify V8 global-scope compatibility across all 5 <code>.gs</code> files, <code>OthelloEngine.gs</code> parity with <a href="https://github.com/tanaikech/gemini-decisions-board-arena/blob/main/src/engine/othello.py">othello.py</a>, and exact Decisions API / <code>generateContent</code> endpoints and schemas (including the 7-string <code>SCORE_RUBRIC</code> and paired <code>thinkingBudget: 1024 + maxOutputTokens: 4096</code>). It also tests <code>HybridPlayer</code> routing (<code>Δp &lt; 0.15</code>), stale <code>M3</code> <code>DataValidation</code> cleanup, <code>Continue AI</code> (<code>O6</code>) pause/resume, bidirectional <code>M4</code>/<code>M5</code> ↔ <code>M3</code> auto-sync, <code>SPARKLINE</code> formulas, <code>SpreadsheetApp.flush()</code> ordering, <code>LockService</code> release on errors, and zero leaked secrets or local paths. Running <code>node for_google_apps_script/tests/verify_gas.js</code> passed <strong>37/37 checks (exit code 0)</strong>.</p>
+<h2 id="summary">Summary</h2>
+<p>In just 6 Google Apps Script files, you get a zero-server Othello arena inside Google Sheets combining the Gemini Decisions API, reasoning models, and a confidence-gated hybrid router.</p>
+<ul>
+<li><strong>Zero-server modular architecture</strong>: <code>OthelloEngine.gs</code>, <code>DecisionsPlayer.gs</code>, <code>GenPlayer.gs</code>, <code>SheetUI.gs</code>, <code>MainController.gs</code>, and <code>appsscript.json</code> isolate <code>GEMINI_API_KEY</code> in <code>PropertiesService</code>, flush human moves immediately with <code>SpreadsheetApp.flush()</code>, and guard concurrent edits with <code>LockService</code>.</li>
+<li><strong>Pick the right AI strategy</strong>: Choose Decisions models (<code>gemini-decision-2</code> / <code>gemini-decision-1</code>) for ~<code>0.5 s</code>, zero-output-token play, or reasoning models (<code>gemini-4-hydrogen</code>, <code>gemini-4-helium</code> / <code>gemini-helium</code>, <code>gemini-4-neon</code>) with paired <code>thinkingBudget: 1024 + maxOutputTokens: 4096</code> on <code>hard</code>—plus <code>Human</code> in <code>M4</code>/<code>M5</code> (9 options total, excluding <code>gemini-3.8-flash</code>) with bidirectional <code>M3</code> mode sync.</li>
+<li><strong>Use the Hybrid Router (<code>hybrid:d2-&gt;*</code>) for speed + accuracy</strong>: A fast <code>gemini-decision-2</code> gate escalates only close positions (<code>Δp = top1 - top2 &lt; 0.15</code>) to the paired reasoning model while keeping Decisions <code>SPARKLINE</code> probabilities visible in the sheet.</li>
+<li><strong>Practical 6-minute-limit safety</strong>: The manual, amber-highlighted <strong><code>Continue AI</code> (<code>O6</code>)</strong> checkbox safely resumes paused <code>AI vs AI (Demo)</code> matches with zero extra OAuth scopes, zero Advanced Services, and no unattended loops.</li>
+</ul>
+<p>Explore the full source code (and the <code>37/37</code> passing local Node mock checks) in the <a href="https://github.com/tanaikech/gemini-decisions-board-arena">gemini-decisions-board-arena repository</a>.</p>
+<h2 id="scope-and-disclaimer">Scope and Disclaimer</h2>
+<p>All live demos and API calls in this article target <strong>Google AI Studio (<code>generativelanguage.googleapis.com/v1beta</code>)</strong>, which differs from Vertex AI / Gemini Enterprise in availability, quotas, and pricing. Pricing figures reflect rates checked as of <strong>2026-12-23</strong> (<code>gemini-4-helium</code> uses an unverified <code>$1.50 / $7.50</code> placeholder pending official publication); check the official <a href="https://ai.google.dev/gemini-api/docs/pricing">Gemini Developer API pricing documentation</a> for current rates. Configured limits in this implementation (such as <code>240 s</code> / <code>60</code> steps for demos, <code>maxRetries: 3</code>, and the <code>0.15</code> hybrid threshold) are project settings rather than API hard limits. This repository is a community example, not an official Google product.</p>
+
+  
+  <h4><i class="fas fa-share-alt" aria-hidden="true"></i>&nbsp;Share!</h4>
+<ul class="share-buttons">
+	<li><a href="https://www.facebook.com/sharer/sharer.php?u=https%3a%2f%2ftanaikech.github.io%2f2026%2f12%2f23%2fothello-on-google-sheets-powered-by-gemini-decisions-api-and-google-apps-script%2f" target="_blank" title="Share on Facebook"><i class="fab fa-facebook" aria-hidden="true"></i><span class="sr-only">Share on Facebook</span></a>
+	</li>&nbsp;&nbsp;&nbsp;
+	<li><a href="https://twitter.com/intent/tweet?source=https%3a%2f%2ftanaikech.github.io%2f2026%2f12%2f23%2fothello-on-google-sheets-powered-by-gemini-decisions-api-and-google-apps-script%2f" target="_blank" title="Tweet"><i class="fab fa-twitter" aria-hidden="true"></i><span class="sr-only">Tweet</span></a>
+	</li>&nbsp;&nbsp;&nbsp;
+	<li><a href="https://plus.google.com/share?url=https%3a%2f%2ftanaikech.github.io%2f2026%2f12%2f23%2fothello-on-google-sheets-powered-by-gemini-decisions-api-and-google-apps-script%2f" target="_blank" title="Share on Google+"><i class="fab fa-google-plus" aria-hidden="true"></i><span class="sr-only">Share on Google+</span></a>
+	</li>&nbsp;&nbsp;&nbsp;
+	<li><a href="http://www.tumblr.com/share?v=3&u=https%3a%2f%2ftanaikech.github.io%2f2026%2f12%2f23%2fothello-on-google-sheets-powered-by-gemini-decisions-api-and-google-apps-script%2f" target="_blank" title="Post to Tumblr"><i class="fab fa-tumblr" aria-hidden="true"></i><span class="sr-only">Post to Tumblr</span></a>
+	</li>&nbsp;&nbsp;&nbsp;
+	<li><a href="http://pinterest.com/pin/create/button/?url=https%3a%2f%2ftanaikech.github.io%2f2026%2f12%2f23%2fothello-on-google-sheets-powered-by-gemini-decisions-api-and-google-apps-script%2f" target="_blank" title="Pin it"><i class="fab fa-pinterest-p" aria-hidden="true"></i><span class="sr-only">Pin it</span></a>
+	</li>&nbsp;&nbsp;&nbsp;
+	<li><a href="http://www.reddit.com/submit?url=https%3a%2f%2ftanaikech.github.io%2f2026%2f12%2f23%2fothello-on-google-sheets-powered-by-gemini-decisions-api-and-google-apps-script%2f" target="_blank" title="Submit to Reddit"><i class="fab fa-reddit-alien" aria-hidden="true"></i><span class="sr-only">Submit to Reddit</span></a>
+	</li>
+</ul>
+
+
+<style>
+	ul.share-buttons{
+	  list-style: none;
+	  padding: 0;
+	}
+
+	ul.share-buttons li{
+	  display: inline;
+	}
+
+	ul.share-buttons .sr-only{
+	  position: absolute;
+	  clip: rect(1px 1px 1px 1px);
+	  clip: rect(1px, 1px, 1px, 1px);
+	  padding: 0;
+	  border: 0;
+	  height: 1px;
+	  width: 1px;
+	  overflow: hidden;
+	}
+</style>
+
+
+  
+<nav class="prev-next-posts">
+  <div class="prev-post">
+    
+      <span class="nav-label">Previous Article</span>
+      <a href="https://tanaikech.github.io/2026/12/21/benchmarking-gemini-decisions-api-on-othello-and-chess-against-token-generation/">Benchmarking Gemini Decisions API on Othello and Chess Against Token Generation</a>
+    
+  </div>
+  <div class="next-post">
+    
+  </div>
+</nav>
+
+<style>
+.prev-next-posts {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border-color);
+  gap: 2rem;
+}
+.prev-post, .next-post {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.next-post {
+  text-align: right;
+}
+.nav-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+.prev-next-posts a {
+  font-weight: 600;
+  font-size: 1.1rem;
+  text-decoration: none;
+}
+@media (max-width: 600px) {
+  .prev-next-posts { flex-direction: column; text-align: left; }
+  .next-post { text-align: left; }
+}
+</style>
+
+
+  
+  
+  
+  
+
+  
+
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-content">
+      <div class="footer-social"><a href="https://twitter.com/tanaikech" target="_blank" rel="me" title="twitter">
+                  <i class="fab fa-x-twitter"></i>
+                </a><a href="https://github.com/tanaikech" target="_blank" rel="me" title="github">
+                  <i class="fab fa-github"></i>
+                </a><a href="https://linkedin.com/in/tanaike" target="_blank" rel="me" title="linkedin">
+                  <i class="fab fa-linkedin"></i>
+                </a><a href="https://www.youtube.com/@tanaike" target="_blank" rel="me" title="youtube">
+                  <i class="fab fa-youtube"></i>
+                </a><a href="https://medium.com/@tanaike" target="_blank" rel="me" title="medium">
+                  <i class="fab fa-medium"></i>
+                </a><a href="https://stackoverflow.com/users/7108653" target="_blank" rel="me" title="stackoverflow">
+                  <i class="fab fa-stack-overflow"></i>
+                </a><a href="https://zenn.dev/tanaike" target="_blank" rel="me" title="zenn">
+                  <i class="fas fa-edit"></i>
+                </a><a href="https://dev.to/tanaike" target="_blank" rel="me" title="devto">
+                  <i class="fab fa-dev"></i>
+                </a><a href="https://devpost.com/tanaike" target="_blank" rel="me" title="devpost">
+                  <i class="fas fa-terminal"></i>
+                </a><a href="https://orcid.org/0009-0004-2510-1163" target="_blank" rel="me" title="orcid">
+                  <i class="fab fa-orcid"></i>
+                </a>
+      </div>
+      
+      <p class="copyright">
+        &copy; 2026 tanaike - Google Apps Script, Gemini API, and Developer Tips. Built with <a href="https://gohugo.io" target="_blank">Hugo</a>.
+      </p>
+    </div>
+  </footer>
+
+  <script src="https://tanaikech.github.io/js/eclipse.js"></script>
+
+  
+  
+
+  
+  
+
+  
+
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-J3Z6T50WL5"></script>
+<script>
+  
+  if (window.location.hostname != "localhost") {
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-J3Z6T50WL5');
+  }
+</script>
+
+
+
+  
+
+  
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" crossorigin="anonymous">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" crossorigin="anonymous"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" crossorigin="anonymous"
+      onload="renderMathInElement(document.body, {
+        delimiters: [
+          {left: '$$', right: '$$', display: true},
+          {left: '\\[', right: '\\]', display: true},
+          {left: '\\begin{equation}', right: '\\end{equation}', display: true},
+          {left: '\\begin{align}', right: '\\end{align}', display: true},
+          {left: '\\begin{alignat}', right: '\\end{alignat}', display: true},
+          {left: '\\begin{gather}', right: '\\end{gather}', display: true},
+          {left: '\\begin{CD}', right: '\\end{CD}', display: true},
+          {left: '$', right: '$', display: false},
+          {left: '\\(', right: '\\)', display: false}
+        ],
+        throwOnError: false,
+        ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      });"></script>
+
+</body>
+</html>
+
